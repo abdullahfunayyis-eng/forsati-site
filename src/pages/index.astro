@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import CvCta from '../components/CvCta.astro';
+import { getCollection } from 'astro:content';
+import { SITE } from '../config';
+
+const articles = (await getCollection('guide')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'Organization', name: 'فرصتي FORSSATI', url: SITE.url, logo: `${SITE.url}/favicon.svg` },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'فرصتي', url: SITE.url, inLanguage: 'ar' },
+];
+---
+<Base title="دليل التوظيف في السعودية — فرصتي" description={SITE.description} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">فرص في السعودية. طموح بلا حدود.</p>
+      <h1>دليل التوظيف في السعودية</h1>
+      <p class="lead">كل ما تحتاجه لوظيفتك القادمة في مكان واحد: أدلة عملية لكتابة السيرة الذاتية واجتياز المقابلات، وحاسبات مجانية لحقوقك، وخدمة سيرة ذاتية احترافية.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/guide">تصفّح الدليل</a>
+        <a class="btn btn-outline" href="/tools/end-of-service">احسب نهاية الخدمة</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>أحدث الأدلة</h2>
+        <a href="/guide">كل المقالات ←</a>
+      </div>
+      <div class="grid">
+        {articles.slice(0, 6).map((a) => (
+          <a class="card" href={`/guide/${a.id}`}>
+            <span class="tag">{a.data.category}</span>
+            <h3>{a.data.title}</h3>
+            <p>{a.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>أدوات مجانية</h2>
+        <a href="/tools">كل الأدوات ←</a>
+      </div>
+      <div class="grid">
+        <a class="card" href="/tools/end-of-service">
+          <span class="tag">حاسبة</span>
+          <h3>حاسبة مكافأة نهاية الخدمة</h3>
+          <p>احسب مكافأتك التقديرية وفق نظام العمل السعودي، في حالة الاستقالة أو انتهاء العقد.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>لماذا فرصتي؟</h2>
+      <div class="features">
+        <div class="feature">
+          <h3>محتوى عملي</h3>
+          <p class="muted">أدلة مكتوبة لسوق العمل السعودي، بخطوات واضحة وأمثلة جاهزة للاستخدام.</p>
+        </div>
+        <div class="feature">
+          <h3>مصادر رسمية</h3>
+          <p class="muted">نربط دائماً بالجهة الرسمية، ونذكر تاريخ آخر تحديث لكل مقال.</p>
+        </div>
+        <div class="feature">
+          <h3>مساعدة شخصية</h3>
+          <p class="muted">عندما تحتاج أكثر من مقال، نكتب سيرتك الذاتية بأنفسنا.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <CvCta />
+  </section>
+</Base>

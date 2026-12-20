@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://forsatijobs.com/sitemap-index.xml

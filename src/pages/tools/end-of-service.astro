@@ -1,0 +1,162 @@
+---
+import Base from '../../layouts/Base.astro';
+import CvCta from '../../components/CvCta.astro';
+import { SITE } from '../../config';
+
+const faq = [
+  { q: 'هل يستحق الموظف مكافأة إذا استقال قبل سنتين؟', a: 'وفق المادة 85 من نظام العمل، لا يستحق الموظف المستقيل مكافأة إذا كانت خدمته أقل من سنتين متتاليتين، إلا في الحالات التي يستثنيها النظام.' },
+  { q: 'ما الأجر الذي تُحسب عليه المكافأة؟', a: 'تُحسب على آخر أجر فعلي، وهو في العادة الأجر الأساسي مع البدلات الثابتة مثل بدل السكن والنقل. راجع عقدك وقسيمة راتبك.' },
+  { q: 'هل نتيجة الحاسبة ملزمة؟', a: 'لا. النتيجة تقديرية للاسترشاد فقط، وقد تختلف حسب عقدك وظروف انتهاء العلاقة. للتأكد راجع وزارة الموارد البشرية والتنمية الاجتماعية أو مختصاً قانونياً.' },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'حاسبة مكافأة نهاية الخدمة',
+    url: `${SITE.url}/tools/end-of-service`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    inLanguage: 'ar',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'SAR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base title="حاسبة مكافأة نهاية الخدمة 2026 وفق نظام العمل السعودي" description="احسب مكافأة نهاية الخدمة مجاناً وفق نظام العمل السعودي، في حالة الاستقالة أو انتهاء العقد أو الإنهاء من صاحب العمل." jsonLd={jsonLd}>
+  <div class="narrow">
+    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / <a href="/tools">الأدوات</a> / نهاية الخدمة</nav>
+    <h1>حاسبة مكافأة نهاية الخدمة</h1>
+    <p class="muted">أدخل آخر أجر شهري وتواريخ الخدمة وسبب انتهاء العلاقة، وستظهر مكافأتك التقديرية فوراً. لا نحفظ أي بيانات.</p>
+
+    <form class="calc" id="eos" novalidate>
+      <div class="field">
+        <label for="wage">آخر أجر شهري (ريال)</label>
+        <input id="wage" name="wage" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 8000" required />
+        <span class="hint">الأجر الأساسي مع البدلات الثابتة، مثل السكن والنقل.</span>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="start">تاريخ بداية العمل</label>
+          <input id="start" name="start" type="date" required />
+        </div>
+        <div class="field">
+          <label for="end">تاريخ نهاية العمل</label>
+          <input id="end" name="end" type="date" required />
+        </div>
+      </div>
+      <div class="field">
+        <label for="reason">سبب انتهاء العلاقة</label>
+        <select id="reason" name="reason">
+          <option value="full">انتهاء العقد أو إنهاؤه من صاحب العمل</option>
+          <option value="resign">استقالة الموظف</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">احسب المكافأة</button>
+      <p id="error" class="notice" hidden style="margin-top:1rem"></p>
+      <div id="result" class="result" hidden aria-live="polite">
+        <div>المكافأة التقديرية</div>
+        <div class="big" id="total"></div>
+        <table>
+          <tbody>
+            <tr><td>مدة الخدمة</td><td id="r-duration"></td></tr>
+            <tr><td>مكافأة أول 5 سنوات (نصف أجر شهر لكل سنة)</td><td id="r-first"></td></tr>
+            <tr><td>مكافأة ما بعد 5 سنوات (أجر شهر لكل سنة)</td><td id="r-rest"></td></tr>
+            <tr><td>نسبة الاستحقاق</td><td id="r-ratio"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    <p class="notice" style="margin-top:1rem">النتيجة تقديرية وليست استشارة قانونية. تختلف المكافأة الفعلية حسب عقدك وحالات الاستثناء في النظام، مثل المادة 87. للتأكد راجع وزارة الموارد البشرية والتنمية الاجتماعية.</p>
+
+    <div class="prose">
+      <h2>كيف تُحسب مكافأة نهاية الخدمة؟</h2>
+      <p>تعتمد الحاسبة على المادتين 84 و85 من نظام العمل السعودي:</p>
+      <ul>
+        <li><strong>أول 5 سنوات:</strong> أجر نصف شهر عن كل سنة.</li>
+        <li><strong>ما بعد 5 سنوات:</strong> أجر شهر كامل عن كل سنة.</li>
+        <li><strong>أجزاء السنة:</strong> تُحسب بنسبة ما قضاه الموظف منها في العمل.</li>
+      </ul>
+      <h2>نسبة الاستحقاق عند الاستقالة</h2>
+      <table>
+        <thead><tr><th>مدة الخدمة</th><th>نسبة المكافأة</th></tr></thead>
+        <tbody>
+          <tr><td>أقل من سنتين</td><td>لا يستحق مكافأة</td></tr>
+          <tr><td>من سنتين إلى أقل من 5 سنوات</td><td>ثلث المكافأة</td></tr>
+          <tr><td>من 5 إلى أقل من 10 سنوات</td><td>ثلثا المكافأة</td></tr>
+          <tr><td>10 سنوات فأكثر</td><td>المكافأة كاملة</td></tr>
+        </tbody>
+      </table>
+      <p>اقرأ الشرح الكامل مع أمثلة في <a href="/guide/end-of-service-calculation">دليل حساب مكافأة نهاية الخدمة</a>.</p>
+    </div>
+
+    <section class="faq">
+      <h2>أسئلة شائعة</h2>
+      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </section>
+
+    <div style="margin:2.5rem 0"><CvCta title="تبحث عن وظيفة جديدة؟" /></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('eos') as HTMLFormElement;
+    const $ = (id: string) => document.getElementById(id)!;
+    const money = (n: number) => n.toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 }) + ' ريال';
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const wage = parseFloat((form.wage as HTMLInputElement).value);
+      const start = new Date((form.start as HTMLInputElement).value);
+      const end = new Date((form.end as HTMLInputElement).value);
+      const reason = (form.reason as HTMLSelectElement).value;
+      const err = $('error');
+      const res = $('result');
+      err.hidden = true;
+      res.hidden = true;
+
+      if (!(wage > 0) || isNaN(+start) || isNaN(+end)) {
+        err.textContent = 'أدخل الأجر وتاريخي البداية والنهاية.';
+        err.hidden = false;
+        return;
+      }
+      if (end <= start) {
+        err.textContent = 'تاريخ النهاية يجب أن يكون بعد تاريخ البداية.';
+        err.hidden = false;
+        return;
+      }
+
+      // سنوات كاملة بالتقويم، ثم الأيام المتبقية كجزء من سنة
+      let whole = end.getFullYear() - start.getFullYear();
+      const anniv = new Date(start);
+      anniv.setFullYear(start.getFullYear() + whole);
+      if (anniv > end) { whole -= 1; anniv.setFullYear(start.getFullYear() + whole); }
+      const restDays = Math.round((+end - +anniv) / 86400000);
+      const years = whole + restDays / 365;
+      const firstYears = Math.min(years, 5);
+      const restYears = Math.max(years - 5, 0);
+      const first = firstYears * wage * 0.5;
+      const rest = restYears * wage;
+      let ratio = 1;
+      let ratioLabel = 'كاملة';
+      if (reason === 'resign') {
+        if (years < 2) { ratio = 0; ratioLabel = 'لا يستحق (أقل من سنتين)'; }
+        else if (years < 5) { ratio = 1 / 3; ratioLabel = 'الثلث'; }
+        else if (years < 10) { ratio = 2 / 3; ratioLabel = 'الثلثان'; }
+      }
+      const total = (first + rest) * ratio;
+      const y = whole;
+      const m = Math.floor(restDays / 30.4);
+
+      $('total').textContent = money(total);
+      $('r-duration').textContent = `${y} سنة و${m} شهر`;
+      $('r-first').textContent = money(first);
+      $('r-rest').textContent = money(rest);
+      $('r-ratio').textContent = ratioLabel;
+      res.hidden = false;
+    });
+  </script>
+</Base>

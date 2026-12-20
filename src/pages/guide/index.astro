@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('guide')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+---
+<Base title="دليل التوظيف: السيرة الذاتية والمقابلات وحقوق الموظف" description="مقالات عملية عن كتابة السيرة الذاتية، والمقابلات الشخصية، وخطاب التقديم، وحقوق الموظف في نظام العمل السعودي.">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / الدليل</nav>
+    <h1>دليل التوظيف</h1>
+    <p class="muted">أدلة عملية لكل خطوة في رحلة البحث عن عمل في السعودية.</p>
+    <div class="grid" style="margin-top:1.5rem">
+      {articles.map((a) => (
+        <a class="card" href={`/guide/${a.id}`}>
+          <span class="tag">{a.data.category}</span>
+          <h3>{a.data.title}</h3>
+          <p>{a.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, whatsappLink } from '../config';
+
+const plans = [
+  { name: 'مراجعة', price: 49, days: 'خلال 48 ساعة', items: ['تقرير ملاحظات مكتوب على سيرتك الحالية', 'اقتراحات للصياغة والترتيب', 'نقاط تحسين التوافق مع أنظمة الفرز الآلي'] },
+  { name: 'أساسية', price: 149, days: 'خلال 3 أيام', items: ['سيرة ذاتية جديدة بلغة واحدة (عربي أو إنجليزي)', 'متوافقة مع أنظمة الفرز الآلي (ATS)', 'تعديل واحد مجاني'] },
+  { name: 'احترافية', price: 249, days: 'خلال 3 أيام', featured: true, items: ['سيرة ذاتية بالعربية والإنجليزية', 'خطاب تقديم (Cover Letter)', 'تعديلان مجانيان'] },
+  { name: 'شاملة', price: 349, days: 'خلال 5 أيام', items: ['كل ما في الباقة الاحترافية', 'تحسين ملفك في LinkedIn', 'تعديلات مجانية لمدة 14 يوماً'] },
+];
+const faq = [
+  { q: 'كيف أستلم سيرتي؟', a: 'نرسل لك السيرة بصيغتي PDF وWord عبر واتساب أو البريد الإلكتروني.' },
+  { q: 'هل يمكنني طلب تعديلات؟', a: 'نعم، لكل باقة عدد تعديلات مجانية موضح فيها. التعديلات الإضافية بعد ذلك باتفاق مسبق.' },
+  { q: 'ما سياسة الاسترداد؟', a: 'إذا لم نبدأ العمل على طلبك، نسترد لك المبلغ كاملاً. بعد بدء العمل نلتزم بالتعديلات حتى تصل السيرة إلى الصيغة المتفق عليها.' },
+  { q: 'هل بياناتي آمنة؟', a: 'نستخدم بياناتك لكتابة سيرتك فقط، ولا نشاركها مع أي جهة. وتستطيع طلب حذفها في أي وقت.' },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'خدمة كتابة السيرة الذاتية',
+    provider: { '@type': 'Organization', name: 'فرصتي', url: SITE.url },
+    areaServed: 'SA',
+    offers: plans.map((p) => ({ '@type': 'Offer', name: p.name, price: String(p.price), priceCurrency: 'SAR' })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+const ready = Boolean(SITE.whatsapp);
+---
+<Base title="كتابة سيرة ذاتية احترافية في السعودية" description="خدمة كتابة سيرة ذاتية احترافية بالعربية والإنجليزية، متوافقة مع أنظمة الفرز الآلي لدى الشركات، تبدأ من 49 ريالاً." jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">خدمة السيرة الذاتية</p>
+      <h1>سيرة ذاتية تفتح لك أبواب المقابلات</h1>
+      <p class="lead">نكتب سيرتك الذاتية بصياغة واضحة تُبرز إنجازاتك، ومتوافقة مع أنظمة الفرز الآلي التي تستخدمها الشركات قبل أن يقرأ أحد سيرتك.</p>
+      {!ready && <p class="notice" style="max-width:560px;margin:0 auto">نستقبل الطلبات قريباً جداً. تابع الصفحة خلال الأيام القادمة.</p>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>الباقات</h2>
+      <div class="plans">
+        {plans.map((p) => (
+          <div class={`plan${p.featured ? ' featured' : ''}`}>
+            {p.featured && <span class="tag">الأكثر طلباً</span>}
+            <h3 style="margin:0">{p.name}</h3>
+            <div class="price">{p.price} <span class="small muted">ريال</span></div>
+            <div class="small muted">التسليم {p.days}</div>
+            <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+            {ready ? (
+              <a class="btn btn-primary" href={whatsappLink(`مرحباً، أرغب في طلب باقة "${p.name}" لكتابة السيرة الذاتية.`)} target="_blank" rel="noopener">اطلب عبر واتساب</a>
+            ) : (
+              <a class="btn btn-outline" aria-disabled="true">قريباً</a>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap">
+      <h2>كيف تعمل الخدمة؟</h2>
+      <ol class="prose">
+        <li><strong>اختر الباقة</strong> وتواصل معنا عبر واتساب.</li>
+        <li><strong>أرسل سيرتك الحالية</strong> إن وجدت، والوظيفة التي تستهدفها.</li>
+        <li><strong>نكتب سيرتك</strong> ونرسل لك المسودة الأولى في الموعد المحدد.</li>
+        <li><strong>نعدّلها معك</strong> حتى تصل إلى صيغتها النهائية بصيغتي PDF وWord.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="narrow faq">
+      <h2>أسئلة شائعة</h2>
+      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      <p class="muted" style="margin-top:1.5rem">تفضّل كتابة سيرتك بنفسك؟ ابدأ بـ <a href="/guide/how-to-write-cv-saudi">دليل كتابة السيرة الذاتية</a>.</p>
+    </div>
+  </section>
+</Base>

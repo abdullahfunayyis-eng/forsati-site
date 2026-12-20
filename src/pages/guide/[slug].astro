@@ -1,0 +1,87 @@
+---
+import Base from '../../layouts/Base.astro';
+import CvCta from '../../components/CvCta.astro';
+import { getCollection, render } from 'astro:content';
+import { SITE } from '../../config';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('guide');
+  return articles.map((entry) => ({ params: { slug: entry.id }, props: { entry, all: articles } }));
+}
+
+const { entry, all } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const fmt = (date: Date) => date.toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' });
+const updated = d.updatedDate ?? d.pubDate;
+const url = `${SITE.url}/guide/${entry.id}`;
+const toc = headings.filter((h) => h.depth === 2);
+const related = all.filter((a) => a.id !== entry.id).slice(0, 3);
+
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: d.title,
+    description: d.description,
+    inLanguage: 'ar',
+    datePublished: d.pubDate.toISOString(),
+    dateModified: updated.toISOString(),
+    mainEntityOfPage: url,
+    author: { '@type': 'Organization', name: 'فرصتي' },
+    publisher: { '@type': 'Organization', name: 'فرصتي', logo: { '@type': 'ImageObject', url: `${SITE.url}/favicon.svg` } },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: SITE.url },
+      { '@type': 'ListItem', position: 2, name: 'الدليل', item: `${SITE.url}/guide` },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    ],
+  },
+];
+if (d.faq?.length) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  });
+}
+---
+<Base title={d.title} description={d.description} type="article" jsonLd={jsonLd}>
+  <article class="narrow">
+    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / <a href="/guide">الدليل</a> / {d.category}</nav>
+    <h1>{d.title}</h1>
+    <p class="article-meta">آخر تحديث: <time datetime={updated.toISOString()}>{fmt(updated)}</time></p>
+    {toc.length > 2 && (
+      <nav class="toc" aria-label="محتويات المقال">
+        <p>محتويات المقال</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+    <div class="prose"><Content /></div>
+    {d.tool && (
+      <p class="notice">جرّب الأداة المجانية: <a href={d.tool}>احسبها الآن ←</a></p>
+    )}
+    {d.faq?.length && (
+      <section class="faq">
+        <h2>أسئلة شائعة</h2>
+        {d.faq.map((f) => (
+          <details><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </section>
+    )}
+    <div style="margin:2.5rem 0"><CvCta /></div>
+    {related.length > 0 && (
+      <section>
+        <h2>مقالات ذات صلة</h2>
+        <div class="grid">
+          {related.map((a) => (
+            <a class="card" href={`/guide/${a.id}`}><span class="tag">{a.data.category}</span><h3>{a.data.title}</h3></a>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</Base>

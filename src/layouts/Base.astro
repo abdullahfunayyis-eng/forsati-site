@@ -1,0 +1,92 @@
+---
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import '../styles/global.css';
+import { SITE } from '../config';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  jsonLd?: object | object[];
+  noindex?: boolean;
+}
+
+const { title, description, type = 'website', jsonLd, noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
+const canonical = new URL(path, SITE.url).href;
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const nav = [
+  { href: '/guide', label: 'الدليل' },
+  { href: '/tools', label: 'الأدوات' },
+  { href: '/cv', label: 'سيرتك الذاتية' },
+  { href: '/about', label: 'من نحن' },
+];
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0f3d2e" />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="ar_SA" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="logo" href="/" aria-label="فرصتي — الصفحة الرئيسية">
+          <span class="logo-mark" aria-hidden="true">↗</span>
+          <span>فرصتي</span>
+        </a>
+        <nav aria-label="القائمة الرئيسية">
+          <ul class="nav">
+            {nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p class="logo"><span class="logo-mark" aria-hidden="true">↗</span><span>فرصتي</span></p>
+          <p class="muted">دليلك العملي للتوظيف في السعودية.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="/guide">الدليل</a></li>
+          <li><a href="/tools">الأدوات</a></li>
+          <li><a href="/cv">خدمة السيرة الذاتية</a></li>
+          <li><a href="/about">من نحن</a></li>
+          <li><a href="/contact">تواصل معنا</a></li>
+          <li><a href="/privacy">سياسة الخصوصية</a></li>
+          <li><a href="/terms">الشروط والأحكام</a></li>
+        </ul>
+      </div>
+      <p class="wrap muted small">© {new Date().getFullYear()} فرصتي FORSSATI — forsatijobs.com</p>
+    </footer>
+  </body>
+</html>

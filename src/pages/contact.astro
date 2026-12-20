@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, whatsappLink } from '../config';
+const wa = whatsappLink('مرحباً، لدي استفسار بخصوص موقع فرصتي.');
+---
+<Base title="تواصل معنا" description="تواصل مع فريق فرصتي للاستفسارات والملاحظات وتصحيح المحتوى.">
+  <div class="narrow prose">
+    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / تواصل معنا</nav>
+    <h1>تواصل معنا</h1>
+    <p>يسعدنا تلقي استفساراتك وملاحظاتك، وطلبات تصحيح المحتوى.</p>
+    {wa ? (
+      <p><a class="btn btn-primary" href={wa} target="_blank" rel="noopener">راسلنا عبر واتساب</a></p>
+    ) : (
+      <p class="notice">قنوات التواصل تُفعّل قريباً.</p>
+    )}
+  </div>
+</Base>
