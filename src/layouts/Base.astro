@@ -23,6 +23,7 @@ const nav = [
   { href: '/cv', label: 'سيرتك الذاتية' },
   { href: '/about', label: 'من نحن' },
 ];
+const legal = SITE.legal;
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
@@ -84,8 +85,15 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           <li><a href="/contact">تواصل معنا</a></li>
           <li><a href="/privacy">سياسة الخصوصية</a></li>
           <li><a href="/terms">الشروط والأحكام</a></li>
+          <li><a href="/refund">الاسترجاع والإلغاء</a></li>
         </ul>
       </div>
+      {legal.registrationNumber && (
+        <p class="wrap muted small">
+          {legal.entityName}{legal.entityName && ' — '}{legal.registrationType || 'رقم التسجيل'}: {legal.registrationNumber}
+          {legal.vatNumber && <> — الرقم الضريبي: {legal.vatNumber}</>}
+        </p>
+      )}
       <p class="wrap muted small">© {new Date().getFullYear()} فرصتي FORSSATI — forsatijobs.com</p>
     </footer>
   </body>
