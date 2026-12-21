@@ -126,7 +126,9 @@ const jsonLd = {
           'طريقة التقديم: ' + v('apply'),
           'أؤكد أن الوظيفة حقيقية وشاغرة والتقديم مجاني.',
         ].filter(Boolean);
-        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+        const text = lines.join('\n');
+        try { sessionStorage.setItem('forsati_job_msg', text); location.href = '/go/employer'; }
+        catch (e2) { location.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text); }
       });
     }
   </script>

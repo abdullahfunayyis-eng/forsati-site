@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../config';
+const phone = SITE.whatsapp;
+---
+<Base title="جارٍ التحويل" description="جارٍ تحويلك." noindex>
+  <div class="narrow prose" style="text-align:center;padding:3rem 0">
+    <p>جارٍ فتح واتساب…</p>
+    <p><a class="btn btn-primary" id="go-link" href="/employers">إن لم يُفتح تلقائياً اضغط هنا</a></p>
+  </div>
+  <script is:inline define:vars={{ phone }}>
+    // نص الطلب محفوظ مؤقتاً في المتصفح فقط (sessionStorage) ولا يُرسل لأي إحصاء.
+    var msg = null;
+    try { msg = sessionStorage.getItem('forsati_job_msg'); sessionStorage.removeItem('forsati_job_msg'); } catch (e) {}
+    var url = msg ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg) : '/employers';
+    document.getElementById('go-link').href = url;
+    setTimeout(function () { location.replace(url); }, 900);
+  </script>
+</Base>

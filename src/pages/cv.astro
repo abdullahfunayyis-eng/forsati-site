@@ -1,13 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, whatsappLink, paymentLink } from '../config';
+import { SITE, paymentLink } from '../config';
+import { plans } from '../data/cvPlans';
+import { goHref } from '../go';
 
-const plans = [
-  { key: 'review', name: 'مراجعة', price: 49, days: 'خلال 48 ساعة', items: ['تقرير ملاحظات مكتوب على سيرتك الحالية', 'اقتراحات للصياغة والترتيب', 'نقاط تحسين التوافق مع أنظمة الفرز الآلي'] },
-  { key: 'basic', name: 'أساسية', price: 149, days: 'خلال 3 أيام', items: ['سيرة ذاتية جديدة بلغة واحدة (عربي أو إنجليزي)', 'متوافقة مع أنظمة الفرز الآلي (ATS)', 'تعديل واحد مجاني'] },
-  { key: 'pro', name: 'احترافية', price: 249, days: 'خلال 3 أيام', featured: true, items: ['سيرة ذاتية بالعربية والإنجليزية', 'خطاب تقديم (Cover Letter)', 'تعديلان مجانيان'] },
-  { key: 'full', name: 'شاملة', price: 349, days: 'خلال 5 أيام', items: ['كل ما في الباقة الاحترافية', 'تحسين ملفك في LinkedIn', 'تعديلات مجانية لمدة 14 يوماً'] },
-];
 const faq = [
   { q: 'كيف أستلم سيرتي؟', a: 'نرسل لك السيرة بصيغتي PDF وWord عبر واتساب أو البريد الإلكتروني.' },
   { q: 'هل يمكنني طلب تعديلات؟', a: 'نعم، لكل باقة عدد تعديلات مجانية موضح فيها. التعديلات الإضافية بعد ذلك باتفاق مسبق.' },
@@ -55,11 +51,11 @@ const anyPayment = plans.some((p) => paymentLink(p.key));
             <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
             {paymentLink(p.key) ? (
               <>
-                <a class="btn btn-primary" href={paymentLink(p.key)} target="_blank" rel="noopener">ادفع الآن ({p.price} ريال)</a>
-                {ready && <a class="btn btn-outline" href={whatsappLink(`مرحباً، لدي سؤال عن باقة "${p.name}" لكتابة السيرة الذاتية.`)} target="_blank" rel="noopener">اسأل قبل الطلب</a>}
+                <a class="btn btn-primary" href={goHref(`cv-pay-${p.key}`)}>ادفع الآن ({p.price} ريال)</a>
+                {ready && <a class="btn btn-outline" href={goHref(`cv-ask-${p.key}`)}>اسأل قبل الطلب</a>}
               </>
             ) : ready ? (
-              <a class="btn btn-primary" href={whatsappLink(`مرحباً، أرغب في طلب باقة "${p.name}" لكتابة السيرة الذاتية.`)} target="_blank" rel="noopener">اطلب عبر واتساب</a>
+              <a class="btn btn-primary" href={goHref(`cv-wa-${p.key}`)}>اطلب عبر واتساب</a>
             ) : (
               <a class="btn btn-outline" aria-disabled="true">قريباً</a>
             )}

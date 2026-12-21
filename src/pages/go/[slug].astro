@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { goTargets, type GoTarget } from '../../go';
+
+export function getStaticPaths() {
+  return goTargets().map((t) => ({ params: { slug: t.slug }, props: { target: t } }));
+}
+const { target } = Astro.props as { target: GoTarget };
+---
+<Base title="جارٍ التحويل" description="جارٍ تحويلك." noindex>
+  <div class="narrow prose" style="text-align:center;padding:3rem 0">
+    <p>جارٍ فتح {target.label}…</p>
+    <p><a class="btn btn-primary" id="go-link" href={target.url} rel="noopener">إن لم يُفتح تلقائياً اضغط هنا</a></p>
+  </div>
+  <script is:inline define:vars={{ url: target.url }}>
+    setTimeout(function () { location.replace(url); }, 900);
+  </script>
+</Base>
