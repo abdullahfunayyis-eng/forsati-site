@@ -1,17 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE, whatsappLink } from '../config';
+import { SITE, whatsappLink, paymentLink } from '../config';
 
 const plans = [
-  { name: 'مراجعة', price: 49, days: 'خلال 48 ساعة', items: ['تقرير ملاحظات مكتوب على سيرتك الحالية', 'اقتراحات للصياغة والترتيب', 'نقاط تحسين التوافق مع أنظمة الفرز الآلي'] },
-  { name: 'أساسية', price: 149, days: 'خلال 3 أيام', items: ['سيرة ذاتية جديدة بلغة واحدة (عربي أو إنجليزي)', 'متوافقة مع أنظمة الفرز الآلي (ATS)', 'تعديل واحد مجاني'] },
-  { name: 'احترافية', price: 249, days: 'خلال 3 أيام', featured: true, items: ['سيرة ذاتية بالعربية والإنجليزية', 'خطاب تقديم (Cover Letter)', 'تعديلان مجانيان'] },
-  { name: 'شاملة', price: 349, days: 'خلال 5 أيام', items: ['كل ما في الباقة الاحترافية', 'تحسين ملفك في LinkedIn', 'تعديلات مجانية لمدة 14 يوماً'] },
+  { key: 'review', name: 'مراجعة', price: 49, days: 'خلال 48 ساعة', items: ['تقرير ملاحظات مكتوب على سيرتك الحالية', 'اقتراحات للصياغة والترتيب', 'نقاط تحسين التوافق مع أنظمة الفرز الآلي'] },
+  { key: 'basic', name: 'أساسية', price: 149, days: 'خلال 3 أيام', items: ['سيرة ذاتية جديدة بلغة واحدة (عربي أو إنجليزي)', 'متوافقة مع أنظمة الفرز الآلي (ATS)', 'تعديل واحد مجاني'] },
+  { key: 'pro', name: 'احترافية', price: 249, days: 'خلال 3 أيام', featured: true, items: ['سيرة ذاتية بالعربية والإنجليزية', 'خطاب تقديم (Cover Letter)', 'تعديلان مجانيان'] },
+  { key: 'full', name: 'شاملة', price: 349, days: 'خلال 5 أيام', items: ['كل ما في الباقة الاحترافية', 'تحسين ملفك في LinkedIn', 'تعديلات مجانية لمدة 14 يوماً'] },
 ];
 const faq = [
   { q: 'كيف أستلم سيرتي؟', a: 'نرسل لك السيرة بصيغتي PDF وWord عبر واتساب أو البريد الإلكتروني.' },
   { q: 'هل يمكنني طلب تعديلات؟', a: 'نعم، لكل باقة عدد تعديلات مجانية موضح فيها. التعديلات الإضافية بعد ذلك باتفاق مسبق.' },
-  { q: 'ما سياسة الاسترداد؟', a: 'إذا لم نبدأ العمل على طلبك، نسترد لك المبلغ كاملاً. بعد بدء العمل نلتزم بالتعديلات حتى تصل السيرة إلى الصيغة المتفق عليها.' },
+  { q: 'ما سياسة الاسترداد؟', a: 'قبل بدء العمل نسترد لك المبلغ كاملاً، وبعد بدء العمل وقبل تسليم المسودة الأولى نسترد 50%. بعد تسليم المسودة نعالج ملاحظاتك بالتعديلات المشمولة في باقتك. وإذا تأخرنا عن موعد التسليم يحق لك استرداد المبلغ كاملاً. التفاصيل في صفحة سياسة الاسترجاع والإلغاء.' },
   { q: 'هل بياناتي آمنة؟', a: 'نستخدم بياناتك لكتابة سيرتك فقط، ولا نشاركها مع أي جهة. وتستطيع طلب حذفها في أي وقت.' },
 ];
 const jsonLd = [
@@ -30,6 +30,7 @@ const jsonLd = [
   },
 ];
 const ready = Boolean(SITE.whatsapp);
+const anyPayment = plans.some((p) => paymentLink(p.key));
 ---
 <Base title="كتابة سيرة ذاتية احترافية في السعودية" description="خدمة كتابة سيرة ذاتية احترافية بالعربية والإنجليزية، متوافقة مع أنظمة الفرز الآلي لدى الشركات، تبدأ من 49 ريالاً." jsonLd={jsonLd}>
   <section class="hero">
@@ -52,7 +53,12 @@ const ready = Boolean(SITE.whatsapp);
             <div class="price">{p.price} <span class="small muted">ريال</span></div>
             <div class="small muted">التسليم {p.days}</div>
             <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
-            {ready ? (
+            {paymentLink(p.key) ? (
+              <>
+                <a class="btn btn-primary" href={paymentLink(p.key)} target="_blank" rel="noopener">ادفع الآن ({p.price} ريال)</a>
+                {ready && <a class="btn btn-outline" href={whatsappLink(`مرحباً، لدي سؤال عن باقة "${p.name}" لكتابة السيرة الذاتية.`)} target="_blank" rel="noopener">اسأل قبل الطلب</a>}
+              </>
+            ) : ready ? (
               <a class="btn btn-primary" href={whatsappLink(`مرحباً، أرغب في طلب باقة "${p.name}" لكتابة السيرة الذاتية.`)} target="_blank" rel="noopener">اطلب عبر واتساب</a>
             ) : (
               <a class="btn btn-outline" aria-disabled="true">قريباً</a>
@@ -60,6 +66,7 @@ const ready = Boolean(SITE.whatsapp);
           </div>
         ))}
       </div>
+      <p class="small muted" style="margin-top:1rem">الأسعار بالريال السعودي.{anyPayment && ' الدفع عبر بوابة دفع مرخّصة، ولا نطلب بيانات بطاقتك عبر واتساب أبداً.'} اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a>.</p>
     </div>
   </section>
 
@@ -67,7 +74,7 @@ const ready = Boolean(SITE.whatsapp);
     <div class="wrap">
       <h2>كيف تعمل الخدمة؟</h2>
       <ol class="prose">
-        <li><strong>اختر الباقة</strong> وتواصل معنا عبر واتساب.</li>
+        <li><strong>اختر الباقة</strong>{anyPayment ? ' وادفع عبر بوابة الدفع، أو تواصل معنا عبر واتساب.' : ' وتواصل معنا عبر واتساب.'}</li>
         <li><strong>أرسل سيرتك الحالية</strong> إن وجدت، والوظيفة التي تستهدفها.</li>
         <li><strong>نكتب سيرتك</strong> ونرسل لك المسودة الأولى في الموعد المحدد.</li>
         <li><strong>نعدّلها معك</strong> حتى تصل إلى صيغتها النهائية بصيغتي PDF وWord.</li>

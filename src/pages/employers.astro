@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config';
+
+const ready = Boolean(SITE.whatsapp);
+const faq = [
+  { q: 'كم تكلفة نشر الوظيفة؟', a: 'نطلق خدمة نشر الوظائف تدريجياً. بعد مراجعة طلبك نخبرك بخيارات النشر المتاحة وتكلفتها بوضوح قبل أي التزام منك.' },
+  { q: 'أين تُنشر الوظيفة؟', a: 'نتفق معك على طريقة النشر بعد المراجعة. لا ننشر أي وظيفة دون موافقتك على نصّها النهائي.' },
+  { q: 'هل تستلمون طلبات المتقدمين نيابة عنا؟', a: 'لا. المتقدمون يتواصلون معكم مباشرة بالطريقة التي تحددونها، ولا نتدخل في قرار التوظيف.' },
+  { q: 'هل يدفع المتقدم أي رسوم؟', a: 'لا. التقديم على أي وظيفة منشورة في فرصتي مجاني تماماً للباحثين عن عمل، ولا نقبل وظائف تطلب من المتقدم أي مبلغ.' },
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base title="انشر وظيفتك — لأصحاب العمل والشركات" description="أرسل تفاصيل وظيفتك الشاغرة إلى فرصتي لتصل إلى الباحثين عن عمل في السعودية. نراجع كل وظيفة يدوياً ونتواصل معك خلال يومي عمل." jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">لأصحاب العمل والشركات</p>
+      <h1>انشر وظيفتك في فرصتي</h1>
+      <p class="lead">يزور فرصتي باحثون عن عمل في السعودية يقرؤون أدلة السيرة الذاتية والمقابلات. أرسل تفاصيل وظيفتك الشاغرة، ونراجعها يدوياً ونتواصل معك خلال يومي عمل.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="narrow">
+      <h2>أرسل تفاصيل الوظيفة</h2>
+      <p class="muted">تُرسل البيانات إلينا عبر واتساب عند الضغط على زر الإرسال. لا يحفظ الموقع أي بيانات تكتبها هنا.</p>
+      {ready ? (
+        <form class="calc" id="job" novalidate>
+          <div class="row-2">
+            <div class="field">
+              <label for="company">اسم المنشأة</label>
+              <input id="company" name="company" required maxlength="120" autocomplete="organization" />
+            </div>
+            <div class="field">
+              <label for="contact">اسم المسؤول</label>
+              <input id="contact" name="contact" required maxlength="80" autocomplete="name" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="cr">رقم السجل التجاري (اختياري)</label>
+            <input id="cr" name="cr" inputmode="numeric" maxlength="20" />
+            <span class="hint">يساعدنا على التحقق من المنشأة بسرعة.</span>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="title">المسمى الوظيفي</label>
+              <input id="title" name="title" required maxlength="120" placeholder="مثال: محاسب" />
+            </div>
+            <div class="field">
+              <label for="city">المدينة</label>
+              <input id="city" name="city" required maxlength="60" placeholder="مثال: الرياض" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="type">نوع الدوام</label>
+            <select id="type" name="type">
+              <option>دوام كامل</option>
+              <option>دوام جزئي</option>
+              <option>عن بُعد</option>
+              <option>تدريب</option>
+              <option>عقد مؤقت</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="details">وصف مختصر للوظيفة والمتطلبات</label>
+            <textarea id="details" name="details" rows="4" maxlength="1000" class="textarea"></textarea>
+          </div>
+          <div class="field">
+            <label for="apply">طريقة التقديم</label>
+            <input id="apply" name="apply" required maxlength="200" placeholder="مثال: بريد التوظيف أو رابط صفحة الوظائف" />
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="confirm" name="confirm" required /> أؤكد أن الوظيفة حقيقية وشاغرة، وأن التقديم عليها مجاني للمتقدمين.</label>
+          </div>
+          <p class="notice" id="job-error" hidden role="alert">أكمل الحقول المطلوبة ووافق على التأكيد قبل الإرسال.</p>
+          <button class="btn btn-primary" type="submit">أرسل عبر واتساب</button>
+        </form>
+      ) : (
+        <p class="notice">نستقبل طلبات الشركات قريباً.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="narrow prose">
+      <h2>شروط قبول الوظائف</h2>
+      <ul>
+        <li>أن تكون الوظيفة <strong>حقيقية وشاغرة</strong> حالياً، لدى منشأة مسجلة نظامياً في المملكة.</li>
+        <li><strong>لا رسوم على المتقدمين</strong> بأي شكل، سواء للتقديم أو للمقابلة أو للتدريب.</li>
+        <li>وصف واضح للمسمى والمدينة وطريقة التقديم، ومتوافق مع نظام العمل السعودي.</li>
+        <li>نحتفظ بحق رفض أي إعلان أو طلب تعديله قبل النشر، ولا ننشر أي وظيفة دون موافقتك على نصّها.</li>
+      </ul>
+      <p class="small muted">فرصتي منصة محتوى وخدمات مهنية، وليست مكتب توظيف أو استقدام، ولا تتدخل في قرار التوظيف أو في التعاقد بينك وبين المتقدم.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="narrow faq">
+      <h2>أسئلة شائعة</h2>
+      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+
+  <script define:vars={{ phone: SITE.whatsapp }}>
+    const form = document.getElementById('job');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const err = document.getElementById('job-error');
+        if (!form.checkValidity()) { err.hidden = false; form.reportValidity(); return; }
+        err.hidden = true;
+        const v = (id) => document.getElementById(id).value.trim();
+        const lines = [
+          'مرحباً، أرغب في نشر وظيفة في فرصتي.',
+          'المنشأة: ' + v('company'),
+          'المسؤول: ' + v('contact'),
+          v('cr') ? 'السجل التجاري: ' + v('cr') : '',
+          'المسمى الوظيفي: ' + v('title'),
+          'المدينة: ' + v('city'),
+          'نوع الدوام: ' + v('type'),
+          v('details') ? 'الوصف: ' + v('details') : '',
+          'طريقة التقديم: ' + v('apply'),
+          'أؤكد أن الوظيفة حقيقية وشاغرة والتقديم مجاني.',
+        ].filter(Boolean);
+        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      });
+    }
+  </script>
+</Base>

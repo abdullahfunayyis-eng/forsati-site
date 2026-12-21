@@ -15,6 +15,21 @@ export const SITE = {
     registrationNumber: '',
     vatNumber: '', // يُملأ فقط إذا كانت المنشأة مسجلة في ضريبة القيمة المضافة
   },
+  // روابط الدفع من بوابة دفع مرخّصة (مثل Moyasar أو Tap Payment Links)، رابط لكل باقة.
+  // اتركها فارغة حتى تُنشأ الروابط الحقيقية؛ عندها تعرض صفحة الخدمة زر واتساب فقط.
+  // لا تضع روابط تجريبية (sandbox) هنا: هذه القيم تُنشر على الموقع الحي.
+  payments: {
+    review: '',
+    basic: '',
+    pro: '',
+    full: '',
+  } as Record<string, string>,
+};
+
+// يقبل رابط الدفع فقط إذا كان https، حتى لا يُنشر رابط غير آمن بالخطأ.
+export const paymentLink = (key: string) => {
+  const url = SITE.payments[key] || '';
+  return url.startsWith('https://') ? url : '';
 };
 
 export const whatsappLink = (text: string) =>
