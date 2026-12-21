@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, paymentLink } from '../config';
+import { products } from '../data/products';
+import { goHref } from '../go';
+
+const ready = Boolean(SITE.whatsapp);
+const anyPayment = products.some((p) => paymentLink(p.key));
+const faq = [
+  { q: 'كيف أستلم الملفات؟', a: 'بعد تأكيد الدفع نرسل الملفات إليك عبر واتساب أو البريد الإلكتروني، عادةً خلال 24 ساعة.' },
+  { q: 'هل أحتاج برنامجاً خاصاً؟', a: 'قالب السيرة بصيغة Word ويُفتح في Microsoft Word أو Google Docs أو Pages. والدليل بصيغة PDF ويُفتح على أي جوال أو حاسب.' },
+  { q: 'هل القالب يضمن اجتياز أنظمة الفرز الآلي (ATS)؟', a: 'لا يوجد قالب يضمن ذلك. القالب مصمم بتنسيق بسيط يسهل على هذه الأنظمة قراءته، لكن الأهم أن يطابق محتوى سيرتك متطلبات الوظيفة.' },
+  { q: 'هل يمكن استرداد المبلغ؟', a: 'لأنها ملفات رقمية، لا يُسترد ثمنها بعد إرسالها إليك، إلا إذا كان الملف تالفاً أو مختلفاً جوهرياً عن وصفه ولم نتمكن من إصلاحه. التفاصيل في صفحة سياسة الاسترجاع والإلغاء.' },
+  { q: 'أفضّل أن يكتب لي مختص سيرتي، ما الخيار؟', a: 'لدينا خدمة كتابة سيرة ذاتية احترافية تبدأ من 49 ريالاً للمراجعة. تفاصيلها في صفحة خدمة السيرة الذاتية.' },
+];
+const jsonLd = [
+  ...products.map((p) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.items.join('، '),
+    brand: { '@type': 'Brand', name: SITE.name },
+    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'SAR', url: `${SITE.url}/templates` },
+  })),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base title="قوالب سيرة ذاتية ودليل المقابلة الشخصية" description="قالب سيرة ذاتية متوافق مع أنظمة الفرز الآلي بالعربي والإنجليزي، ودليل المقابلة الشخصية بـ25 سؤالاً ونماذج إجابات. من 29 ريالاً." jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">القوالب والأدلة</p>
+      <h1>جهّز سيرتك ومقابلتك بنفسك</h1>
+      <p class="lead">ملفات عملية جاهزة تختصر عليك الوقت: قالب سيرة ذاتية بتنسيق بسيط تقرؤه أنظمة الفرز الآلي، ودليل يحضّرك لأسئلة المقابلة الشخصية.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="plans">
+        {products.map((p) => (
+          <div class={`plan${p.featured ? ' featured' : ''}`}>
+            {p.featured && <span class="tag">الأوفر</span>}
+            <h3 style="margin:0">{p.name}</h3>
+            <div class="price">{p.price} <span class="small muted">ريال</span></div>
+            <div class="small muted">{p.format}</div>
+            <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+            {paymentLink(p.key) ? (
+              <>
+                <a class="btn btn-primary" href={goHref(`${p.key}-pay`)}>ادفع الآن ({p.price} ريال)</a>
+                {ready && <a class="btn btn-outline" href={goHref(`${p.key}-ask`)}>اسأل قبل الشراء</a>}
+              </>
+            ) : ready ? (
+              <a class="btn btn-primary" href={goHref(`${p.key}-wa`)}>اطلب عبر واتساب</a>
+            ) : (
+              <a class="btn btn-outline" aria-disabled="true">قريباً</a>
+            )}
+          </div>
+        ))}
+      </div>
+      <p class="small muted" style="margin-top:1rem">الأسعار بالريال السعودي. التسليم عبر واتساب أو البريد الإلكتروني بعد تأكيد الدفع.{anyPayment && ' الدفع عبر بوابة دفع مرخّصة، ولا نطلب بيانات بطاقتك عبر واتساب أبداً.'} اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap narrow prose">
+      <h2>أسئلة شائعة</h2>
+      {faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+      <p>تبحث عن نصائح مجانية؟ تصفّح <a href="/guide">دليل التوظيف</a>، أو اطلب <a href="/cv">كتابة سيرتك الذاتية باحتراف</a>.</p>
+    </div>
+  </section>
+</Base>

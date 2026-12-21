@@ -23,6 +23,9 @@ export const SITE = {
     basic: '',
     pro: '',
     full: '',
+    'tpl-cv': '',
+    'tpl-guide': '',
+    'tpl-bundle': '',
   } as Record<string, string>,
 };
 
