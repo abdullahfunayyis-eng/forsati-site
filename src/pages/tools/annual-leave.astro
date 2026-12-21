@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import CvCta from '../../components/CvCta.astro';
+import { SITE } from '../../config';
+
+const faq = [
+  { q: 'كم يوم الإجازة السنوية في نظام العمل السعودي؟', a: 'وفق المادة 109، يستحق العامل 21 يوماً على الأقل عن كل سنة، وتزيد إلى 30 يوماً إذا أمضى لدى صاحب العمل 5 سنوات متصلة.' },
+  { q: 'هل تُصرف الإجازة السنوية براتب؟', a: 'نعم، الإجازة السنوية مدفوعة الأجر، ويُصرف أجرها مقدماً قبل بدايتها.' },
+  { q: 'ماذا يحدث لرصيد الإجازة إذا تركت العمل؟', a: 'وفق المادة 111، يستحق العامل عند ترك العمل أجر أيام الإجازة التي لم يحصل عليها، بنسبة المدة التي قضاها في العمل.' },
+  { q: 'هل يجوز التنازل عن الإجازة مقابل مال؟', a: 'لا يجوز للعامل أن يتنازل عن إجازته السنوية أو يأخذ بدلاً نقدياً عنها أثناء الخدمة. التعويض النقدي يكون عند انتهاء العلاقة عن الأيام المتبقية.' },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'حاسبة رصيد الإجازة السنوية',
+    url: `${SITE.url}/tools/annual-leave`,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any',
+    inLanguage: 'ar',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'SAR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base title="حاسبة رصيد الإجازة السنوية وبدلها النقدي وفق نظام العمل السعودي" description="احسب رصيد إجازتك السنوية المتبقي وقيمة بدلها النقدي عند ترك العمل، وفق المادتين 109 و111 من نظام العمل السعودي." jsonLd={jsonLd}>
+  <div class="narrow">
+    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / <a href="/tools">الأدوات</a> / الإجازة السنوية</nav>
+    <h1>حاسبة رصيد الإجازة السنوية</h1>
+    <p class="muted">اعرف كم يوماً تبقّى من إجازتك، وكم يساوي رصيدك بالريال إذا تركت العمل. لا نحفظ أي بيانات.</p>
+
+    <form class="calc" id="leave" novalidate>
+      <div class="field">
+        <label for="wage">الأجر الشهري (ريال)</label>
+        <input id="wage" name="wage" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 8000" required />
+        <span class="hint">الأجر الأساسي مع البدلات الثابتة.</span>
+      </div>
+      <div class="field">
+        <label for="service">مدة خدمتك لدى صاحب العمل الحالي</label>
+        <select id="service" name="service">
+          <option value="21">أقل من 5 سنوات (21 يوماً في السنة)</option>
+          <option value="30">5 سنوات متصلة فأكثر (30 يوماً في السنة)</option>
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="months">الأشهر التي عملتها في سنة الإجازة الحالية</label>
+          <input id="months" name="months" type="number" inputmode="decimal" min="0" max="12" step="any" placeholder="مثال: 8" required />
+        </div>
+        <div class="field">
+          <label for="taken">أيام الإجازة التي أخذتها فيها</label>
+          <input id="taken" name="taken" type="number" inputmode="numeric" min="0" step="1" placeholder="مثال: 5" />
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">احسب الرصيد</button>
+      <p id="error" class="notice" hidden style="margin-top:1rem"></p>
+      <div id="result" class="result" hidden aria-live="polite">
+        <div>رصيدك المتبقي</div>
+        <div class="big" id="total"></div>
+        <table>
+          <tbody>
+            <tr><td>استحقاقك السنوي</td><td id="r-annual"></td></tr>
+            <tr><td>الأيام المكتسبة حتى الآن</td><td id="r-earned"></td></tr>
+            <tr><td>أجر اليوم الواحد (الأجر الشهري ÷ 30)</td><td id="r-day"></td></tr>
+            <tr><td>قيمة الرصيد إذا تركت العمل</td><td id="r-value"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    <p class="notice" style="margin-top:1rem">النتيجة تقديرية. قد يمنحك عقدك أياماً أكثر من الحد الأدنى في النظام، وقد يكون لديك رصيد مُرحّل من سنوات سابقة. راجع إدارة الموارد البشرية في جهة عملك.</p>
+
+    <div class="prose">
+      <h2>كيف يُحسب رصيد الإجازة؟</h2>
+      <ul>
+        <li><strong>الاستحقاق السنوي (المادة 109):</strong> 21 يوماً، وتصبح 30 يوماً بعد 5 سنوات متصلة لدى صاحب العمل.</li>
+        <li><strong>الأيام المكتسبة:</strong> الاستحقاق السنوي × عدد الأشهر التي عملتها ÷ 12.</li>
+        <li><strong>الرصيد المتبقي:</strong> الأيام المكتسبة − الأيام التي أخذتها.</li>
+        <li><strong>البدل النقدي عند ترك العمل (المادة 111):</strong> الرصيد المتبقي × أجر اليوم.</li>
+      </ul>
+      <p>اقرأ الشرح الكامل في <a href="/guide/annual-leave-saudi-labor-law">دليل الإجازة السنوية في نظام العمل السعودي</a>.</p>
+    </div>
+
+    <section class="faq">
+      <h2>أسئلة شائعة</h2>
+      {faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <div style="margin:2.5rem 0">
+      <CvCta />
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('leave') as HTMLFormElement;
+    const $ = (id: string) => document.getElementById(id)!;
+    const fmt = (n: number) => n.toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const wage = parseFloat((form.elements.namedItem('wage') as HTMLInputElement).value);
+      const annual = parseInt((form.elements.namedItem('service') as HTMLSelectElement).value, 10);
+      const months = parseFloat((form.elements.namedItem('months') as HTMLInputElement).value);
+      const takenRaw = (form.elements.namedItem('taken') as HTMLInputElement).value.trim();
+      const taken = takenRaw === '' ? 0 : parseFloat(takenRaw);
+      const err = $('error');
+      const res = $('result');
+      err.hidden = true;
+      res.hidden = true;
+
+      if (!(wage > 0) || isNaN(months) || months < 0 || months > 12 || isNaN(taken) || taken < 0) {
+        err.textContent = 'أدخل الأجر، وعدد أشهر بين 0 و12، وعدد أيام صحيح.';
+        err.hidden = false;
+        return;
+      }
+
+      const earned = (annual * months) / 12;
+      const remaining = Math.max(earned - taken, 0);
+      const day = wage / 30;
+
+      $('total').textContent = fmt(remaining) + ' يوم';
+      $('r-annual').textContent = annual + ' يوماً';
+      $('r-earned').textContent = fmt(earned) + ' يوم';
+      $('r-day').textContent = fmt(day) + ' ريال';
+      $('r-value').textContent = fmt(remaining * day) + ' ريال';
+      res.hidden = false;
+    });
+  </script>
+</Base>

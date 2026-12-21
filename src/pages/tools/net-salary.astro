@@ -1,0 +1,145 @@
+---
+import Base from '../../layouts/Base.astro';
+import CvCta from '../../components/CvCta.astro';
+import { SITE } from '../../config';
+
+const faq = [
+  { q: 'على أي جزء من الراتب يُحسب اشتراك التأمينات؟', a: 'يُحسب على الأجر الأساسي مع بدل السكن فقط، ولا تدخل فيه البدلات الأخرى مثل النقل. والحد الأعلى للأجر الخاضع للاشتراك 45,000 ريال شهرياً.' },
+  { q: 'هل يُخصم من راتب الموظف غير السعودي اشتراك تأمينات؟', a: 'لا. الموظف غير السعودي لا يُخصم من راتبه شيء، ويدفع صاحب العمل عنه 2% لفرع الأخطار المهنية فقط.' },
+  { q: 'لماذا تختلف نسبة الخصم بين موظف وآخر سعودي؟', a: 'نظام التأمينات الاجتماعية الجديد يطبّق على من سُجّل لأول مرة بعد 3 يوليو 2024 نسبة معاش ترتفع تدريجياً بنصف نقطة كل سنة حتى تصل 11%. أما المسجلون قبل ذلك فتبقى نسبتهم 9%.' },
+  { q: 'هل نتيجة الحاسبة دقيقة؟', a: 'النتيجة تقديرية للاسترشاد. قد تختلف قليلاً حسب تاريخ تسجيلك وطريقة احتساب صاحب العمل. راجع حسابك في منصة التأمينات الاجتماعية للتأكد.' },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'حاسبة الراتب الصافي بعد التأمينات',
+    url: `${SITE.url}/tools/net-salary`,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Any',
+    inLanguage: 'ar',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'SAR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<Base title="حاسبة الراتب الصافي بعد خصم التأمينات الاجتماعية 2026" description="احسب راتبك الصافي في السعودية بعد خصم اشتراك التأمينات الاجتماعية (معاشات وساند) للسعودي وغير السعودي، وفق نسب 2026." jsonLd={jsonLd}>
+  <div class="narrow">
+    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / <a href="/tools">الأدوات</a> / الراتب الصافي</nav>
+    <h1>حاسبة الراتب الصافي</h1>
+    <p class="muted">أدخل تفاصيل راتبك لتعرف كم يُخصم منه للتأمينات الاجتماعية، وكم يصل حسابك فعلياً. لا نحفظ أي بيانات.</p>
+
+    <form class="calc" id="net" novalidate>
+      <div class="row-2">
+        <div class="field">
+          <label for="basic">الراتب الأساسي (ريال)</label>
+          <input id="basic" name="basic" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 6000" required />
+        </div>
+        <div class="field">
+          <label for="housing">بدل السكن (ريال)</label>
+          <input id="housing" name="housing" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 1500" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="other">بدلات أخرى (نقل وغيره)</label>
+        <input id="other" name="other" type="number" inputmode="decimal" min="0" step="any" placeholder="مثال: 600" />
+        <span class="hint">لا يُخصم منها اشتراك التأمينات، لكنها تدخل في راتبك الإجمالي.</span>
+      </div>
+      <div class="field">
+        <label for="type">فئة الموظف</label>
+        <select id="type" name="type">
+          <option value="0.0975">سعودي، مسجّل في التأمينات قبل 3 يوليو 2024 (9.75%)</option>
+          <option value="0.1075">سعودي، أول تسجيل بعد 3 يوليو 2024 (10.75% حالياً)</option>
+          <option value="0">غير سعودي (لا يوجد خصم)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">احسب الراتب الصافي</button>
+      <p id="error" class="notice" hidden style="margin-top:1rem"></p>
+      <div id="result" class="result" hidden aria-live="polite">
+        <div>راتبك الصافي التقديري</div>
+        <div class="big" id="total"></div>
+        <table>
+          <tbody>
+            <tr><td>الراتب الإجمالي</td><td id="r-gross"></td></tr>
+            <tr><td>الأجر الخاضع للاشتراك (أساسي + سكن)</td><td id="r-base"></td></tr>
+            <tr><td>نسبة الخصم</td><td id="r-rate"></td></tr>
+            <tr><td>خصم التأمينات الشهري</td><td id="r-ded"></td></tr>
+            <tr><td>صافي الراتب السنوي</td><td id="r-year"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    <p class="notice" style="margin-top:1rem">النتيجة تقديرية. النسب مأخوذة من نظام التأمينات الاجتماعية كما هو مطبّق في 2026، وقد تتغير. للتأكد راجع منصة التأمينات الاجتماعية.</p>
+
+    <div class="prose">
+      <h2>كيف يُحسب خصم التأمينات؟</h2>
+      <p>يُخصم الاشتراك من <strong>الأجر الأساسي + بدل السكن</strong> فقط، بحد أعلى 45,000 ريال شهرياً. النسب التي يدفعها الموظف:</p>
+      <table>
+        <thead><tr><th>الفئة</th><th>معاشات</th><th>ساند</th><th>المجموع</th></tr></thead>
+        <tbody>
+          <tr><td>سعودي مسجّل قبل 3 يوليو 2024</td><td>9%</td><td>0.75%</td><td>9.75%</td></tr>
+          <tr><td>سعودي أول تسجيل بعد 3 يوليو 2024 (يوليو 2026 إلى يونيو 2027)</td><td>10%</td><td>0.75%</td><td>10.75%</td></tr>
+          <tr><td>غير سعودي</td><td>—</td><td>—</td><td>0%</td></tr>
+        </tbody>
+      </table>
+      <p>اقرأ الشرح الكامل مع أمثلة في <a href="/guide/gosi-salary-deductions">دليل خصومات التأمينات من الراتب</a>.</p>
+    </div>
+
+    <section class="faq">
+      <h2>أسئلة شائعة</h2>
+      {faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </section>
+
+    <div style="margin:2.5rem 0">
+      <CvCta title="تبحث عن راتب أفضل؟" />
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('net') as HTMLFormElement;
+    const $ = (id: string) => document.getElementById(id)!;
+    const sar = (n: number) => n.toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 }) + ' ريال';
+    const num = (v: string) => (v.trim() === '' ? 0 : parseFloat(v));
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const basic = num((form.elements.namedItem('basic') as HTMLInputElement).value);
+      const housing = num((form.elements.namedItem('housing') as HTMLInputElement).value);
+      const other = num((form.elements.namedItem('other') as HTMLInputElement).value);
+      const rate = parseFloat((form.elements.namedItem('type') as HTMLSelectElement).value);
+      const err = $('error');
+      const res = $('result');
+      err.hidden = true;
+      res.hidden = true;
+
+      if (!(basic > 0) || housing < 0 || other < 0 || [housing, other].some(isNaN)) {
+        err.textContent = 'أدخل الراتب الأساسي، والبدلات بأرقام صحيحة.';
+        err.hidden = false;
+        return;
+      }
+
+      const gross = basic + housing + other;
+      const base = Math.min(basic + housing, 45000);
+      const ded = base * rate;
+      const net = gross - ded;
+
+      $('total').textContent = sar(net);
+      $('r-gross').textContent = sar(gross);
+      $('r-base').textContent = sar(base) + (basic + housing > 45000 ? ' (الحد الأعلى)' : '');
+      $('r-rate').textContent = (rate * 100).toLocaleString('ar-SA-u-nu-latn', { maximumFractionDigits: 2 }) + '%';
+      $('r-ded').textContent = sar(ded);
+      $('r-year').textContent = sar(net * 12);
+      res.hidden = false;
+    });
+  </script>
+</Base>

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 ---
-<Base title="أدوات مجانية للموظفين في السعودية" description="حاسبات مجانية للموظفين في السعودية، منها حاسبة مكافأة نهاية الخدمة وفق نظام العمل.">
+<Base title="أدوات مجانية للموظفين في السعودية" description="حاسبات مجانية للموظفين في السعودية، منها حاسبة مكافأة نهاية الخدمة، والراتب الصافي بعد التأمينات، ورصيد الإجازة السنوية.">
   <div class="wrap">
     <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / الأدوات</nav>
     <h1>أدوات مجانية</h1>
@@ -12,16 +12,16 @@ import Base from '../../layouts/Base.astro';
         <h3>حاسبة مكافأة نهاية الخدمة</h3>
         <p>احسب مكافأتك التقديرية عند الاستقالة أو انتهاء العقد.</p>
       </a>
-      <div class="card" aria-disabled="true">
-        <span class="tag">قريباً</span>
+      <a class="card" href="/tools/net-salary">
+        <span class="tag">حاسبة</span>
         <h3>حاسبة الراتب الصافي</h3>
         <p>راتبك بعد خصم اشتراك التأمينات الاجتماعية.</p>
-      </div>
-      <div class="card" aria-disabled="true">
-        <span class="tag">قريباً</span>
+      </a>
+      <a class="card" href="/tools/annual-leave">
+        <span class="tag">حاسبة</span>
         <h3>حاسبة رصيد الإجازة السنوية</h3>
-        <p>كم يوماً تبقّى من إجازتك هذا العام.</p>
-      </div>
+        <p>كم يوماً تبقّى من إجازتك، وكم يساوي بالريال.</p>
+      </a>
     </div>
   </div>
 </Base>
