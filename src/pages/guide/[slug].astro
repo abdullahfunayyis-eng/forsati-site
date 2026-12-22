@@ -57,7 +57,7 @@ if (d.faq?.length) {
   });
 }
 ---
-<Base title={d.title} description={d.description} type="article" jsonLd={jsonLd}>
+<Base title={d.seoTitle ?? d.title} description={d.description} type="article" jsonLd={jsonLd}>
   <article class="narrow">
     <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / <a href="/guide">الدليل</a> / {d.category}</nav>
     <h1>{d.title}</h1>
