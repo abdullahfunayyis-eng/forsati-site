@@ -16,7 +16,15 @@ const fmt = (date: Date) => date.toLocaleDateString('ar-SA-u-ca-gregory', { year
 const updated = d.updatedDate ?? d.pubDate;
 const url = `${SITE.url}/guide/${entry.id}`;
 const toc = headings.filter((h) => h.depth === 2);
-const related = all.filter((a) => a.id !== entry.id).slice(0, 3);
+// مقالات ذات صلة: نفس التصنيف أولاً، ثم الأحدث من بقية التصنيفات.
+const others = all.filter((a) => a.id !== entry.id).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const related = [...others.filter((a) => a.data.category === d.category), ...others.filter((a) => a.data.category !== d.category)].slice(0, 3);
+// دعوة مناسبة لموضوع المقال.
+const ctas: Record<string, { title: string; text: string; href: string; button: string }> = {
+  'المقابلات': { title: 'استعد لمقابلتك القادمة بثقة', text: 'دليل المقابلة الشخصية: 25 سؤالاً شائعاً مع طريقة الإجابة ونماذج قابلة للتعديل، وقائمة تحضير ورسالة شكر جاهزة.', href: '/templates', button: 'اطّلع على الدليل' },
+  'السيرة الذاتية': { title: 'ابدأ سيرتك من قالب جاهز', text: 'قالب سيرة ذاتية بالعربي والإنجليزي بتنسيق بسيط تقرؤه أنظمة الفرز الآلي، أو اطلب من مختص أن يكتبها لك.', href: '/templates', button: 'اطّلع على القالب' },
+};
+const cta = ctas[d.category];
 
 const jsonLd: object[] = [
   {
@@ -72,7 +80,7 @@ if (d.faq?.length) {
         ))}
       </section>
     )}
-    <div style="margin:2.5rem 0"><CvCta /></div>
+    <div style="margin:2.5rem 0">{cta ? <CvCta {...cta} /> : <CvCta />}</div>
     {related.length > 0 && (
       <section>
         <h2>مقالات ذات صلة</h2>
