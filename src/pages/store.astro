@@ -1,0 +1,254 @@
+---
+// صفحة هبوط لمنتجات فرصتي الرقمية. البيانات من products.ts نفسها المستخدمة في /templates،
+// فأي تعديل في سعر أو رابط دفع يظهر في الصفحتين معاً.
+import Base from '../layouts/Base.astro';
+import { SITE, paymentLink } from '../config';
+import { products } from '../data/products';
+import { goHref } from '../go';
+
+const ready = Boolean(SITE.whatsapp);
+const byKey = (k: string) => products.find((p) => p.key === k)!;
+const order = ['tpl-rights', 'tpl-bank', 'tpl-salary', 'tpl-letters', 'tpl-cv', 'tpl-guide', 'tpl-bundle'];
+const list = order.map(byKey).filter(Boolean);
+const fan = [
+  { key: 'tpl-letters', x: -150, r: -14 },
+  { key: 'tpl-cv', x: -75, r: -7 },
+  { key: 'tpl-salary', x: 75, r: 7 },
+  { key: 'tpl-bank', x: 150, r: 14 },
+  { key: 'tpl-rights', x: 0, r: 0 },
+];
+// حقائق حقيقية بدل آراء عملاء (لا توجد آراء موثقة بعد).
+const articles = [
+  { n: '53 و54', t: 'فترة التجربة' },
+  { n: '77', t: 'التعويض عن الفصل دون سبب مشروع' },
+  { n: '84 و85', t: 'مكافأة نهاية الخدمة والاستقالة' },
+  { n: '98 إلى 107', t: 'ساعات العمل والعمل الإضافي' },
+  { n: '109 إلى 111', t: 'الإجازة السنوية' },
+  { n: '117', t: 'الإجازة المرضية' },
+];
+const faq = [
+  { q: 'كيف أشتري وأستلم الملفات؟', a: 'اضغط «اطلب عبر واتساب» تحت المنتج، وتصلك رسالة جاهزة باسمه وسعره. بعد تأكيد الدفع نرسل الملفات عبر واتساب أو البريد الإلكتروني، عادةً خلال 24 ساعة.' },
+  { q: 'لا أعرف أي ملف يناسبني، ماذا أفعل؟', a: 'راسلنا على واتساب واذكر وضعك: تبحث عن عمل، أو عندك مقابلة، أو وصلك عرض، أو تفكر في الاستقالة. نقترح عليك الملف المناسب قبل أن تدفع.' },
+  { q: 'هل كتاب الحقوق استشارة قانونية؟', a: 'لا. الكتاب للتوعية ويشرح القواعد العامة في نظام العمل ونظام التأمينات مع أمثلة محسوبة. قد تنطبق على حالتك تفاصيل أخرى، فراجع وزارة الموارد البشرية أو مختصاً قبل أي قرار مهم.' },
+  { q: 'هل أحتاج برنامجاً خاصاً؟', a: 'ملفات PDF تُفتح على أي جوال أو حاسب. وقالب السيرة والخطابات بصيغة Word، وتُفتح في Microsoft Word أو Google Docs أو Pages.' },
+  { q: 'هل يمكن استرداد المبلغ؟', a: 'لأنها ملفات رقمية، لا يُسترد ثمنها بعد إرسالها، إلا إذا كان الملف تالفاً أو مختلفاً جوهرياً عن وصفه ولم نتمكن من إصلاحه.' },
+];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? goHref(`${key}-wa`) : '');
+---
+<Base title="متجر فرصتي: ملف توظيفك من السيرة إلى المخالصة" description="كتاب حقوقك في نظام العمل، وبنك 90 سؤالاً للمقابلات، ودليل التفاوض على الراتب، و15 خطاباً جاهزاً، وقالب سيرة ATS. ملفات عملية بالعربي من 29 ريالاً." image="/products/tpl-rights.png" imageAlt="كتاب حقوقك في نظام العمل من فرصتي" jsonLd={jsonLd}>
+  <section class="st-hero">
+    <div class="wrap st-hero-grid">
+      <div>
+        <h1>ملف توظيفك كاملاً،<br />من السيرة إلى المخالصة</h1>
+        <p class="st-lead">أدلة وقوالب عملية بالعربي للموظف في السعودية: تكتب بها سيرتك، وتستعد لمقابلتك، وتفاوض على راتبك، وتعرف حقوقك في نظام العمل.</p>
+        <div class="st-actions">
+          <a class="st-btn" href="#pricing">تصفّح المنتجات</a>
+          {ready && <a class="st-btn st-btn-line" href={goHref('store-ask')}>اسأل أيها يناسبك</a>}
+        </div>
+        <p class="st-note">الأسعار من 29 ريالاً. التسليم عبر واتساب أو البريد خلال 24 ساعة.</p>
+      </div>
+      <div class="st-fan" aria-hidden="true">
+        {fan.map((f, i) => (
+          <img src={`/products/sm/${f.key}.webp`} alt="" width="440" height="440" loading={f.x === 0 ? 'eager' : 'lazy'} fetchpriority={f.x === 0 ? 'high' : undefined}
+            style={`--x:${f.x};--r:${f.r}deg;--d:${0.25 + i * 0.06}s;z-index:${f.x === 0 ? 10 : 5 - Math.abs(f.r) / 7}`} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="st-sec st-mint">
+    <div class="wrap">
+      <div data-reveal>
+        <h2 class="st-h2">ملفات تستخدمها مباشرة، لا نصائح عامة</h2>
+        <p class="st-sub">كل ملف مكتوب لوضع الموظف في السعودية، بأمثلة بالأرقام ونصوص جاهزة تعدّلها وترسلها.</p>
+      </div>
+      <div class="st-bento">
+        <article class="st-card st-card-ink" data-reveal>
+          <h3>أرقامك محسوبة أمامك</h3>
+          <p>كل قاعدة في كتاب الحقوق ودليل التفاوض معها رقم المادة في نظام العمل، ومثال محسوب خطوة بخطوة تطبقه على راتبك.</p>
+          <figure class="st-calc">
+            <figcaption>مثال من الكتاب: الراتب الصافي بعد التأمينات</figcaption>
+            <dl>
+              <div><dt>الأساسي + السكن + النقل</dt><dd>8,100 ريال</dd></div>
+              <div><dt>الخصم 9.75% من الأساسي والسكن</dt><dd>731.25−</dd></div>
+              <div class="st-total"><dt>الصافي</dt><dd>7,368.75 ريال</dd></div>
+            </dl>
+          </figure>
+        </article>
+        <article class="st-card" data-reveal style="--delay:.08s">
+          <h3>نصوص جاهزة بالعربي والإنجليزي</h3>
+          <p>15 خطاباً وقالب سيرة بصيغة Word: تستبدل ما بين القوسين ببياناتك وترسل، من خطاب التغطية حتى طلب شهادة الخبرة.</p>
+        </article>
+        <article class="st-card" data-reveal style="--delay:.14s">
+          <h3>تسأل قبل أن تشتري</h3>
+          <p>راسلنا على واتساب لنقترح الملف المناسب لوضعك، وتصلك الملفات بعد الدفع خلال 24 ساعة.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="proof" class="st-sec">
+    <div class="wrap st-proof">
+      <div data-reveal>
+        <h2 class="st-h2">مبني على نظام العمل، لا على الاجتهاد</h2>
+        <p class="st-sub">المحتوى نفسه الذي نشرحه مجاناً في الموقع، مرتباً في ملف واحد مع جداول ونماذج. هذه المواد التي يرجع إليها كتاب الحقوق:</p>
+        <ul class="st-facts">
+          <li><strong>20</strong> مقالاً مجانياً في <a href="/guide">دليل التوظيف</a></li>
+          <li><strong>3</strong> حاسبات مجانية في <a href="/tools">الأدوات</a></li>
+          <li><strong>90</strong> سؤالاً مقابلة في 8 قطاعات</li>
+        </ul>
+      </div>
+      <ol class="st-articles" data-reveal style="--delay:.08s">
+        {articles.map((a) => <li><span>المادة {a.n}</span>{a.t}</li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section id="pricing" class="st-sec st-mint">
+    <div class="wrap">
+      <div data-reveal>
+        <h2 class="st-h2">الأسعار</h2>
+        <p class="st-sub">دفعة واحدة لكل ملف، بلا اشتراك. الأسعار بالريال السعودي.</p>
+      </div>
+      <div class="st-prices">
+        {list.map((p) => (
+          <article class={`st-price${p.featured ? ' is-featured' : ''}`} id={`store-${p.key}`} data-reveal>
+            <div class="st-price-body">
+              <h3>{p.name}</h3>
+              <p class="st-format">{p.format}</p>
+              <p class="st-amount"><strong>{p.price}</strong> ريال</p>
+              <ul>{p.items.slice(0, 3).map((i) => <li>{i}</li>)}</ul>
+              {buy(p.key)
+                ? <a class="st-btn" href={buy(p.key)}>{paymentLink(p.key) ? `ادفع الآن (${p.price} ريال)` : 'اطلب عبر واتساب'}</a>
+                : <span class="st-btn st-btn-off" aria-disabled="true">قريباً</span>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="st-note">التسليم بعد تأكيد الدفع. اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a> وتفاصيل كل ملف في <a href="/templates">صفحة القوالب والأدلة</a>.</p>
+    </div>
+  </section>
+
+  <section id="faq" class="st-sec">
+    <div class="wrap narrow">
+      <h2 class="st-h2">أسئلة شائعة</h2>
+      <div class="st-faq">
+        {faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="st-cta">
+    <div class="wrap">
+      <h2>لا تعرف من أين تبدأ؟</h2>
+      <p>اكتب لنا وضعك في رسالة واحدة، ونقترح عليك الملف المناسب.</p>
+      {ready && <a class="st-btn st-btn-light" href={goHref('store-ask')}>راسلنا على واتساب</a>}
+    </div>
+  </section>
+</Base>
+
+<script>
+  // ظهور هادئ مرة واحدة لكل عنصر عند الوصول إليه. بدون جافاسكربت أو مع تقليل الحركة يبقى كل شيء ظاهراً.
+  const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('st-js');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -60px 0px' });
+    els.forEach((el) => io.observe(el));
+  }
+</script>
+
+<style>
+  .st-hero { background: #fbfcf9; overflow: hidden; }
+  .st-hero-grid { display: grid; gap: 2.5rem; align-items: center; padding-block: 2.5rem 4rem; }
+  @media (min-width: 860px) { .st-hero-grid { grid-template-columns: 1.05fr 1fr; padding-block: 4rem 6rem; } }
+  .st-hero h1 { font-size: clamp(2.2rem, 5.4vw, 3.6rem); line-height: 1.15; letter-spacing: -.01em; color: var(--primary); margin: 0; }
+  .st-lead { margin-top: 1.2rem; max-width: 34rem; font-size: 1.15rem; line-height: 1.85; color: var(--muted); }
+  .st-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+  .st-note { margin-top: 1.2rem; font-size: .92rem; color: var(--muted); }
+
+  .st-btn { display: inline-block; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; padding: .85rem 1.7rem; text-decoration: none; text-align: center; border: 2px solid var(--primary); }
+  .st-btn:hover { background: var(--primary-2); border-color: var(--primary-2); }
+  .st-btn-line { background: transparent; color: var(--primary); }
+  .st-btn-line:hover { background: var(--brand-soft); border-color: var(--primary); }
+  .st-btn-light { background: #fff; color: var(--primary); border-color: #fff; }
+  .st-btn-light:hover { background: var(--brand-soft); border-color: var(--brand-soft); }
+  .st-btn-off { background: var(--line); border-color: var(--line); color: var(--muted); }
+
+  .st-fan { position: relative; height: 270px; width: 100%; max-width: 460px; margin-inline: auto; }
+  @media (min-width: 640px) { .st-fan { height: 320px; } }
+  .st-fan img { position: absolute; left: 27%; top: 8%; width: 46%; height: auto; border-radius: 14px; box-shadow: 0 18px 40px -12px rgba(10,44,33,.45); --k: .6;
+    transform: translateX(calc(var(--x) * var(--k) * 1px)) rotate(var(--r)); animation: st-fan .9s cubic-bezier(.22,1.2,.36,1) var(--d) both; }
+  .st-fan img[style*="--x:0;"] { transform: translateY(-14px); }
+  @media (min-width: 640px) { .st-fan img { --k: 1; } }
+  @keyframes st-fan { from { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .st-fan img { animation: none; } }
+
+  .st-sec { padding-block: 4rem; }
+  @media (min-width: 860px) { .st-sec { padding-block: 6rem; } }
+  .st-mint { background: #eef6f1; }
+  .st-h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.25; color: var(--primary); margin: 0; max-width: 42rem; }
+  .st-sub { margin-top: .9rem; max-width: 36rem; font-size: 1.08rem; line-height: 1.85; color: var(--muted); }
+
+  .st-bento { display: grid; gap: 1.2rem; margin-top: 2.5rem; }
+  @media (min-width: 860px) { .st-bento { grid-template-columns: 3fr 2fr; grid-template-rows: 1fr 1fr; } .st-card-ink { grid-row: span 2; } }
+  .st-card { border: 1px solid #c9e2d4; background: #fbfcf9; border-radius: 24px; padding: 1.75rem; }
+  .st-card h3 { margin: 0; font-size: 1.25rem; color: var(--primary); }
+  .st-card p { margin: .75rem 0 0; line-height: 1.8; color: var(--muted); }
+  .st-card-ink { background: var(--primary); border-color: var(--primary); display: flex; flex-direction: column; }
+  .st-card-ink h3 { color: #fff; font-size: 1.5rem; }
+  .st-card-ink p { color: rgba(255,255,255,.8); max-width: 28rem; }
+  .st-calc { margin: 2rem 0 0; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); padding: 1.25rem; color: #fff; }
+  @media (min-width: 860px) { .st-calc { margin-top: auto; } .st-card-ink p { margin-bottom: 2rem; } }
+  .st-calc figcaption { font-size: .9rem; color: rgba(255,255,255,.7); }
+  .st-calc dl { margin: 1rem 0 0; }
+  .st-calc dl > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .35rem; }
+  .st-calc dt { color: rgba(255,255,255,.75); }
+  .st-calc dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .st-calc .st-total { border-top: 1px solid rgba(255,255,255,.15); margin-top: .5rem; padding-top: .8rem; font-weight: 700; font-size: 1.12rem; }
+  .st-calc .st-total dt { color: #fff; }
+  .st-calc .st-total dd { color: #e9c46a; }
+
+  .st-proof { display: grid; gap: 2.5rem; }
+  @media (min-width: 860px) { .st-proof { grid-template-columns: 1fr 1fr; align-items: center; } }
+  .st-facts { list-style: none; padding: 0; margin: 1.8rem 0 0; display: grid; gap: .6rem; }
+  .st-facts li { font-size: 1.05rem; color: var(--ink); }
+  .st-facts strong { display: inline-block; min-width: 2.6rem; font-size: 1.6rem; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .st-articles { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--primary); }
+  .st-articles li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 1rem .25rem; border-bottom: 1px solid #c9e2d4; font-size: 1.05rem; }
+  .st-articles span { font-weight: 700; color: var(--primary); }
+
+  .st-prices { display: grid; gap: 1.2rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .st-price { background: #fbfcf9; border: 1px solid #c9e2d4; border-top: 5px solid var(--primary); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
+  .st-price.is-featured { border: 2px solid #b8862b; border-top-width: 5px; }
+  .st-price-body { padding: 1.4rem; display: flex; flex-direction: column; flex: 1; }
+  .st-price h3 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+  .st-format { margin: .3rem 0 0; font-size: .9rem; color: var(--muted); }
+  .st-amount { margin: .8rem 0 0; color: #8a6420; }
+  .st-amount strong { font-size: 2rem; color: #8a6420; font-variant-numeric: tabular-nums; }
+  .st-price ul { margin: .8rem 0 1.2rem; padding-inline-start: 1.1rem; flex: 1; color: var(--ink); line-height: 1.75; font-size: .97rem; }
+  .st-price .st-btn { margin-top: auto; }
+
+  .st-faq details { border-bottom: 1px solid var(--line); padding-block: 1rem; }
+  .st-faq summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+  .st-faq p { margin: .7rem 0 0; line-height: 1.85; color: var(--muted); }
+  .st-faq { margin-top: 1.5rem; }
+
+  .st-cta { background: var(--primary); color: #fff; padding-block: 4rem; text-align: center; }
+  .st-cta h2 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.3rem); color: #fff; }
+  .st-cta p { margin: .8rem auto 1.6rem; max-width: 30rem; color: rgba(255,255,255,.82); line-height: 1.8; }
+
+  :global(html.st-js) [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .5s cubic-bezier(.22,1,.36,1) var(--delay, 0s), transform .5s cubic-bezier(.22,1,.36,1) var(--delay, 0s); }
+  :global(html.st-js) [data-reveal].is-in { opacity: 1; transform: none; }
+</style>

@@ -27,6 +27,7 @@ export const goTargets = (): GoTarget[] => {
   list.push({ slug: 'article-wa-rights', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن حقوق الموظف وأرغب في الاستفسار عن كتاب «حقوقك في نظام العمل».') });
   list.push({ slug: 'article-wa-salary', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن التفاوض على الراتب وأرغب في الاستفسار عن دليل التفاوض.') });
   list.push({ slug: 'article-wa-letters', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي وأرغب في الاستفسار عن حزمة الخطابات الجاهزة.') });
+  list.push({ slug: 'store-ask', label: 'واتساب', url: whatsappLink('مرحباً، وصلت من متجر فرصتي وأرغب في معرفة الملف المناسب لوضعي.') });
   list.push({ slug: 'contact-wa', label: 'واتساب', url: whatsappLink('مرحباً، لدي استفسار بخصوص موقع فرصتي.') });
   return list.filter((t) => t.url);
 };
