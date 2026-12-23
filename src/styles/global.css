@@ -84,6 +84,16 @@ a.card:hover { border-color: var(--brand); transform: translateY(-2px); color: i
 .cta-band h2, .cta-band h3 { color: #fff; margin: 0 0 .35rem; }
 .cta-band p { margin: 0; color: #d6efe5; }
 .cta-band .btn { background: #fff; color: var(--primary); }
+.cta-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.cta-band .btn-wa-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
+.cta-band .btn-wa-outline:hover { background: rgba(255,255,255,.12); }
+
+/* WhatsApp floating button */
+.wa-float { position: fixed; inset-inline-end: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 50; display: inline-flex; align-items: center; gap: .45rem; height: 52px; padding: 0 1.1rem 0 .9rem; border-radius: 999px; background: #15803d; color: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.wa-float:hover { background: #0e6b37; color: #fff; }
+.wa-float:focus-visible { outline: 3px solid #3ddc97; outline-offset: 3px; }
+@media (max-width: 480px) { .wa-float { width: 52px; padding: 0; justify-content: center; } .wa-float-label { display: none; } }
+@media print { .wa-float { display: none; } }
 
 /* Article */
 .breadcrumb { font-size: .875rem; color: var(--muted); margin: 1.5rem 0 1rem; }
@@ -144,3 +154,4 @@ a.card:hover { border-color: var(--brand); transform: translateY(-2px); color: i
 .field textarea:focus { outline: 3px solid var(--brand-soft); border-color: var(--brand); }
 .field .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; }
 .field .check input { width: auto; margin-top: .35rem; }
+.site-footer { padding-bottom: 5.5rem; } /* مساحة للزر العائم حتى لا يغطي آخر سطر */

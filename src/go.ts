@@ -19,6 +19,11 @@ export const goTargets = (): GoTarget[] => {
     if (paymentLink(t.key)) list.push({ slug: `${t.key}-ask`, label: 'واتساب', url: whatsappLink(`مرحباً، لدي سؤال عن "${t.name}".`) });
     list.push({ slug: `${t.key}-pay`, label: 'صفحة الدفع', url: paymentLink(t.key) });
   }
+  // الزر العائم في كل الصفحات، وأزرار واتساب داخل المقالات (حسب تصنيف المقال).
+  list.push({ slug: 'float-wa', label: 'واتساب', url: whatsappLink('مرحباً، لدي استفسار عن خدمات فرصتي.') });
+  list.push({ slug: 'article-wa', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي وأرغب في طلب خدمة كتابة السيرة الذاتية.') });
+  list.push({ slug: 'article-wa-cv', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن السيرة الذاتية وأرغب في الاستفسار عن القالب أو خدمة الكتابة.') });
+  list.push({ slug: 'article-wa-interview', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن المقابلات وأرغب في الاستفسار عن دليل المقابلة الشخصية.') });
   list.push({ slug: 'contact-wa', label: 'واتساب', url: whatsappLink('مرحباً، لدي استفسار بخصوص موقع فرصتي.') });
   return list.filter((t) => t.url);
 };

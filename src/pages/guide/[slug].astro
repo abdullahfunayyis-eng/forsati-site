@@ -20,9 +20,9 @@ const toc = headings.filter((h) => h.depth === 2);
 const others = all.filter((a) => a.id !== entry.id).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
 const related = [...others.filter((a) => a.data.category === d.category), ...others.filter((a) => a.data.category !== d.category)].slice(0, 3);
 // دعوة مناسبة لموضوع المقال.
-const ctas: Record<string, { title: string; text: string; href: string; button: string }> = {
-  'المقابلات': { title: 'استعد لمقابلتك القادمة بثقة', text: 'دليل المقابلة الشخصية: 25 سؤالاً شائعاً مع طريقة الإجابة ونماذج قابلة للتعديل، وقائمة تحضير ورسالة شكر جاهزة.', href: '/templates', button: 'اطّلع على الدليل' },
-  'السيرة الذاتية': { title: 'ابدأ سيرتك من قالب جاهز', text: 'قالب سيرة ذاتية بالعربي والإنجليزي بتنسيق بسيط تقرؤه أنظمة الفرز الآلي، أو اطلب من مختص أن يكتبها لك.', href: '/templates', button: 'اطّلع على القالب' },
+const ctas: Record<string, { title: string; text: string; href: string; button: string; wa: string }> = {
+  'المقابلات': { title: 'استعد لمقابلتك القادمة بثقة', text: 'دليل المقابلة الشخصية: 25 سؤالاً شائعاً مع طريقة الإجابة ونماذج قابلة للتعديل، وقائمة تحضير ورسالة شكر جاهزة.', href: '/templates', button: 'اطّلع على الدليل', wa: 'article-wa-interview' },
+  'السيرة الذاتية': { title: 'ابدأ سيرتك من قالب جاهز', text: 'قالب سيرة ذاتية بالعربي والإنجليزي بتنسيق بسيط تقرؤه أنظمة الفرز الآلي، أو اطلب من مختص أن يكتبها لك.', href: '/templates', button: 'اطّلع على القالب', wa: 'article-wa-cv' },
 };
 const cta = ctas[d.category];
 

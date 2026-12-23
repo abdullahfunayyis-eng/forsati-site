@@ -1,16 +1,23 @@
 ---
-interface Props { title?: string; text?: string; href?: string; button?: string }
+import { SITE } from '../config';
+import { goHref } from '../go';
+interface Props { title?: string; text?: string; href?: string; button?: string; wa?: string }
 const {
   title = 'هل سيرتك الذاتية جاهزة لوظيفتك القادمة؟',
   text = 'نكتب لك سيرة ذاتية احترافية بالعربية أو الإنجليزية، متوافقة مع أنظمة الفرز الآلي لدى الشركات.',
   href = '/cv',
   button = 'اطلب سيرتك الآن',
+  wa = 'article-wa',
 } = Astro.props;
+const waHref = SITE.whatsapp && wa ? goHref(wa) : '';
 ---
 <aside class="cta-band" aria-label={title}>
   <div>
     <h3>{title}</h3>
     <p>{text}</p>
   </div>
-  <a class="btn" href={href}>{button}</a>
+  <div class="cta-actions">
+    <a class="btn" href={href}>{button}</a>
+    {waHref && <a class="btn btn-wa-outline" href={waHref}>اسأل عبر واتساب</a>}
+  </div>
 </aside>
