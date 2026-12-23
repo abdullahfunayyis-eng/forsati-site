@@ -1,0 +1,186 @@
+---
+// مرجع نظام التصميم: صفحة داخلية غير مفهرسة ومستبعدة من خريطة الموقع.
+// كل الأمثلة هنا من بيانات الموقع الحقيقية (الباقات والمنتجات والأدوات).
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { plans } from '../data/cvPlans';
+import { products } from '../data/products';
+
+const greens = [['--g-950', '#072018'], ['--g-900', '#0a2c21'], ['--g-800', '#0f3d2e', 'لون الهوية'], ['--g-700', '#145a43'], ['--g-600', '#0f7a5a'], ['--g-500', '#12a37a'], ['--g-300', '#8fd4b9'], ['--g-100', '#e3f6ef'], ['--g-50', '#f3f8f5']];
+const golds = [['--gold-700', '#8a6420', 'نص السعر'], ['--gold-500', '#b8862b'], ['--gold-300', '#e9c46a'], ['--gold-50', '#faf4e6']];
+const neutrals = [['--n-900', '#12201b', 'النص'], ['--n-600', '#5b6b64', 'نص ثانوي'], ['--n-300', '#cdd8d3'], ['--n-200', '#e3e9e6', 'الحدود'], ['--n-50', '#f8faf9']];
+const review = plans.find((p) => p.key === 'review')!;
+const pro = plans.find((p) => p.key === 'pro')!;
+const rights = products.find((p) => p.key === 'tpl-rights')!;
+---
+<Base title="نظام التصميم" description="مرجع داخلي لنظام تصميم فرصتي." noindex>
+  <section class="ds-section is-tint">
+    <div class="wrap ds-head">
+      <p class="ds-kicker">مرجع داخلي</p>
+      <h1 class="ds-display">نظام تصميم فرصتي</h1>
+      <p class="ds-lead">الهوية الخضراء نفسها، مرتبة في ألوان ومسافات ومكونات موحدة تُبنى بها كل صفحات الموقع. هذه الصفحة غير مفهرسة.</p>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="wrap">
+      <h2 class="ds-title">١. الألوان</h2>
+      <p class="ds-lead">الأخضر للهوية والأزرار، والذهبي للأسعار والخدمات المميزة فقط، والمحايدات للنصوص والحدود.</p>
+      {[['الأخضر', greens], ['الذهبي الهادئ', golds], ['المحايدات', neutrals]].map(([t, list]) => (
+        <>
+          <h3 class="dsx-sub">{t}</h3>
+          <div class="dsx-swatches">
+            {(list as string[][]).map(([v, hex, note]) => (
+              <div class="dsx-sw"><span style={`background:var(${v})`}></span><b>{v}</b><code>{hex}</code>{note && <em>{note}</em>}</div>
+            ))}
+          </div>
+        </>
+      ))}
+    </div>
+  </section>
+
+  <section class="ds-section is-tint">
+    <div class="wrap">
+      <h2 class="ds-title">٢. الخطوط والأحجام</h2>
+      <p class="ds-lead">خط واحد: IBM Plex Sans Arabic بثلاثة أوزان (400، 600، 700). الأحجام مرنة تتكيف مع عرض الشاشة.</p>
+      <div class="dsx-type">
+        <div><code>--fs-display</code><p class="ds-display">مستقبلك المهني يبدأ من فرصتي</p></div>
+        <div><code>--fs-h1</code><p style="font-size:var(--fs-h1);font-weight:700;color:var(--g-800);margin:0;line-height:1.3">سيرة ذاتية تفتح لك أبواب المقابلات</p></div>
+        <div><code>--fs-h2</code><p class="ds-title">أدوات مجانية لقرارات مهنية أفضل</p></div>
+        <div><code>--fs-h3</code><p style="font-size:var(--fs-h3);font-weight:700;color:var(--g-800);margin:0">حاسبة مكافأة نهاية الخدمة</p></div>
+        <div><code>--fs-lead</code><p class="ds-lead" style="margin:0">احسب مكافأتك حسب المادتين 84 و85 من نظام العمل في أقل من دقيقة.</p></div>
+        <div><code>body 17px</code><p style="margin:0">النص الأساسي للمقالات والصفحات، بارتفاع سطر 1.9 لراحة القراءة بالعربية.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="wrap">
+      <h2 class="ds-title">٣. الأزرار</h2>
+      <p class="ds-lead">زر رئيسي واحد في كل قسم. الذهبي فقط لأهم إجراء شراء في الصفحة.</p>
+      <div class="dsx-row">
+        <a class="btn btn-primary btn-lg" href="/cv">اطلب سيرتك الذاتية</a>
+        <a class="btn btn-gold btn-lg" href="/cv#plans"><Icon name="scan" />راجع سيرتك بـ {review.price} ريالاً</a>
+        <a class="btn btn-outline" href="/tools">اكتشف الأدوات المجانية</a>
+        <a class="btn btn-ghost" href="/guide">دليل التوظيف</a>
+        <a class="btn btn-primary btn-sm" href="/store">المتجر</a>
+        <button class="btn btn-primary" type="button" aria-busy="true">جارٍ الإرسال</button>
+        <span class="btn btn-primary" aria-disabled="true">غير متاح</span>
+      </div>
+      <div class="dsx-row dsx-ink">
+        <a class="btn btn-light" href="/cv">اطلب سيرتك</a>
+        <a class="btn btn-on-ink" href="/employers">انشر وظيفة شاغرة</a>
+      </div>
+
+      <h3 class="dsx-sub">الشارات</h3>
+      <div class="dsx-row">
+        <span class="badge">PDF</span>
+        <span class="badge is-gold"><Icon name="star" />الأنسب لأغلب المتقدمين</span>
+        <span class="badge is-free">مجاني</span>
+        <span class="badge is-ink">جديد</span>
+        <span class="badge is-line"><Icon name="clock" />خلال 48 ساعة</span>
+      </div>
+
+      <h3 class="dsx-sub">الأيقونات</h3>
+      <div class="dsx-row">
+        {(['cv', 'scan', 'chat', 'mail', 'calc', 'book', 'briefcase', 'bag', 'calendar', 'wallet', 'shield', 'clock', 'spark', 'download', 'whatsapp'] as const).map((n) => (
+          <span class="ico-box" title={n}><Icon name={n} /></span>
+        ))}
+        <span class="ico-box is-gold"><Icon name="star" /></span>
+        <span class="ico-box is-ink"><Icon name="shield" /></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section is-tint">
+    <div class="wrap">
+      <h2 class="ds-title">٤. البطاقات</h2>
+      <p class="ds-lead">خدمة، وأداة مجانية، ومنتج، وباقة مميزة. كل البطاقات القابلة للنقر ترتفع قليلاً عند المرور.</p>
+      <div class="ds-grid is-3" style="margin-top:var(--sp-8)">
+        <a class="ds-card" href="/cv">
+          <span class="ico-box"><Icon name="scan" /></span>
+          <h3>مراجعة السيرة وتوافق ATS</h3>
+          <p>تقرير مكتوب على سيرتك الحالية، مع اقتراحات للصياغة ونقاط تحسين التوافق مع أنظمة الفرز الآلي.</p>
+          <div class="ds-card-foot"><p class="ds-price"><strong>{review.price}</strong><span>ريال</span></p><span class="ds-link">اكتشف الخدمة<Icon name="arrow" /></span></div>
+        </a>
+        <a class="ds-card" href="/tools/end-of-service">
+          <span class="ico-box"><Icon name="calc" /></span>
+          <span class="badge is-free" style="align-self:flex-start">مجاني</span>
+          <h3>حاسبة مكافأة نهاية الخدمة</h3>
+          <p>احسب مكافأتك عند الاستقالة أو انتهاء العقد حسب نظام العمل السعودي.</p>
+          <div class="ds-card-foot"><span class="ds-link">احسب الآن<Icon name="arrow" /></span></div>
+        </a>
+        <a class="ds-card" href="/store">
+          <img src={`/products/sm/${rights.key}.webp`} alt="" width="440" height="440" loading="lazy" style="border-radius:var(--r-md);aspect-ratio:16/9;object-fit:cover;width:100%" />
+          <span class="badge" style="align-self:flex-start">{rights.format}</span>
+          <h3>{rights.name}</h3>
+          <div class="ds-card-foot"><p class="ds-price"><strong>{rights.price}</strong><span>ريال</span></p><span class="ds-link">التفاصيل<Icon name="arrow" /></span></div>
+        </a>
+      </div>
+      <div class="ds-grid" style="margin-top:var(--sp-5)">
+        <div class="ds-card is-featured">
+          <span class="badge is-gold" style="align-self:flex-start"><Icon name="star" />الأنسب لأغلب المتقدمين</span>
+          <h3>الباقة {pro.name}</h3>
+          <p class="ds-price"><strong>{pro.price}</strong><span>ريال</span><small>{pro.days}</small></p>
+          <ul class="ds-checks">{pro.items.map((i) => <li>{i}</li>)}</ul>
+          <a class="btn btn-gold btn-block" href="/cv">اطلب الباقة</a>
+        </div>
+        <div class="ds-card is-ink">
+          <span class="ico-box is-ink"><Icon name="briefcase" /></span>
+          <h3>لأصحاب العمل</h3>
+          <p>انشر وظيفتك الشاغرة لتصل إلى الباحثين عن عمل في السعودية.</p>
+          <a class="btn btn-light" href="/employers" style="align-self:flex-start">انشر وظيفة شاغرة</a>
+        </div>
+        <div class="ds-card">
+          <div class="ds-stat"><strong>20</strong><span>مقالاً مجانياً في الدليل</span></div>
+          <div class="ds-stat"><strong>3</strong><span>حاسبات مجانية</span></div>
+          <div class="ds-stat"><strong>7</strong><span>منتجات رقمية</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ds-section">
+    <div class="wrap narrow" style="width:min(640px,100% - 2.5rem)">
+      <h2 class="ds-title">٥. النماذج والرسائل</h2>
+      <p class="ds-lead">حقل عادي، وحقل فيه خطأ مع رسالة واضحة، ورسائل النجاح والخطأ والمعلومة، وحالة التحميل.</p>
+      <form class="calc" style="margin-top:var(--sp-8)" onsubmit="return false">
+        <div class="field"><label for="d1">الراتب الأساسي</label><input id="d1" inputmode="decimal" value="6000" /><span class="hint">بالريال السعودي شهرياً</span></div>
+        <div class="field is-error"><label for="d2">سنوات الخدمة</label><input id="d2" inputmode="decimal" value="-2" aria-invalid="true" aria-describedby="d2e" /><span class="error" id="d2e">أدخل رقماً أكبر من صفر.</span></div>
+        <div class="field"><label for="d3">سبب انتهاء العلاقة</label><select id="d3"><option>استقالة</option><option>انتهاء العقد</option></select></div>
+        <div style="display:grid;gap:var(--sp-3);margin-top:var(--sp-4)">
+          <p class="alert is-success" role="status"><Icon name="check" />وصلنا طلبك، وسنرد عليك عبر واتساب.</p>
+          <p class="alert is-error" role="alert"><Icon name="shield" />تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.</p>
+          <p class="alert is-info"><Icon name="clock" />النتيجة تقديرية، وتعتمد على تفاصيل عقدك.</p>
+          <div style="display:grid;gap:.5rem"><span class="skeleton" style="height:14px;width:70%"></span><span class="skeleton" style="height:14px;width:45%"></span></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="ds-section is-ink">
+    <div class="wrap ds-head is-center">
+      <p class="ds-kicker">قسم داكن</p>
+      <h2 class="ds-title">للأقسام المهمة مثل أصحاب العمل والدعوة الختامية</h2>
+      <p class="ds-lead">يُستخدم مرة أو مرتين في الصفحة فقط حتى يبقى مميزاً.</p>
+      <div class="dsx-row" style="justify-content:center;margin-top:var(--sp-6)">
+        <a class="btn btn-light btn-lg" href="/cv">اطلب سيرتك الذاتية</a>
+        <a class="btn btn-on-ink btn-lg" href="/employers">انشر وظيفة شاغرة</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .dsx-sub { font-size: 1rem; color: var(--n-600); margin: var(--sp-8) 0 var(--sp-3); }
+  .dsx-swatches { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .dsx-sw { display: grid; gap: 2px; font-size: var(--fs-xs); }
+  .dsx-sw span { height: 64px; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); margin-bottom: 6px; }
+  .dsx-sw code { color: var(--n-600); direction: ltr; text-align: end; }
+  .dsx-sw em { font-style: normal; color: var(--gold-700); font-weight: 700; }
+  .dsx-type { display: grid; gap: var(--sp-6); margin-top: var(--sp-8); }
+  .dsx-type > div { display: grid; gap: var(--sp-2); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--n-200); }
+  .dsx-type code { font-size: var(--fs-xs); color: var(--n-600); direction: ltr; justify-self: end; }
+  .dsx-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-top: var(--sp-6); }
+  .dsx-ink { background: var(--g-900); padding: var(--sp-5); border-radius: var(--r-lg); }
+</style>
