@@ -21,10 +21,18 @@ const others = all.filter((a) => a.id !== entry.id).sort((a, b) => b.data.pubDat
 const related = [...others.filter((a) => a.data.category === d.category), ...others.filter((a) => a.data.category !== d.category)].slice(0, 3);
 // دعوة مناسبة لموضوع المقال.
 const ctas: Record<string, { title: string; text: string; href: string; button: string; wa: string }> = {
-  'المقابلات': { title: 'استعد لمقابلتك القادمة بثقة', text: 'دليل المقابلة الشخصية: 25 سؤالاً شائعاً مع طريقة الإجابة ونماذج قابلة للتعديل، وقائمة تحضير ورسالة شكر جاهزة.', href: '/templates', button: 'اطّلع على الدليل', wa: 'article-wa-interview' },
+  'المقابلات': { title: 'استعد لمقابلتك القادمة بثقة', text: 'دليل المقابلة الشخصية بـ25 سؤالاً ونماذج إجابات، وبنك 90 سؤالاً مقسماً على 8 قطاعات مع مفاتيح بناء الإجابة.', href: '/templates', button: 'اطّلع على الأدلة', wa: 'article-wa-interview' },
   'السيرة الذاتية': { title: 'ابدأ سيرتك من قالب جاهز', text: 'قالب سيرة ذاتية بالعربي والإنجليزي بتنسيق بسيط تقرؤه أنظمة الفرز الآلي، أو اطلب من مختص أن يكتبها لك.', href: '/templates', button: 'اطّلع على القالب', wa: 'article-wa-cv' },
+  'حقوق الموظف': { title: 'حقوقك كاملة في كتاب واحد', text: 'كتاب «حقوقك في نظام العمل»: من العقد إلى المخالصة، مع أمثلة محسوبة بالأرقام وجداول حساب سريع ونماذج رسائل جاهزة.', href: '/templates#tpl-rights', button: 'اطّلع على الكتاب', wa: 'article-wa-rights' },
 };
-const cta = ctas[d.category];
+// دعوات خاصة ببعض المقالات تتقدم على دعوة التصنيف.
+const slugCtas: Record<string, { title: string; text: string; href: string; button: string; wa: string }> = {
+  'salary-negotiation-tips': { title: 'فاوض على راتبك بعبارات جاهزة', text: 'دليل التفاوض على الراتب: كيف تحدد رقمك وتحسب الصافي، وعبارات ورسائل جاهزة لكل مرحلة، وورقة لمقارنة العروض.', href: '/templates#tpl-salary', button: 'اطّلع على الدليل', wa: 'article-wa-salary' },
+  'resignation-letter-saudi': { title: 'خطاباتك الوظيفية جاهزة', text: 'حزمة 15 خطاباً بالعربي والإنجليزي: الاستقالة، وشهادة الخبرة، والمستحقات النهائية، وقبول العرض، وغيرها.', href: '/templates#tpl-letters', button: 'اطّلع على الحزمة', wa: 'article-wa-letters' },
+  'cover-letter-guide': { title: 'خطاباتك الوظيفية جاهزة', text: 'حزمة 15 خطاباً بالعربي والإنجليزي: خطاب التغطية للخبرة ولحديث التخرج، والمتابعة، والشكر بعد المقابلة، وغيرها.', href: '/templates#tpl-letters', button: 'اطّلع على الحزمة', wa: 'article-wa-letters' },
+  'thank-you-email-after-interview': { title: 'خطاباتك الوظيفية جاهزة', text: 'حزمة 15 خطاباً بالعربي والإنجليزي: الشكر بعد المقابلة، وقبول العرض والاعتذار عنه وطلب تعديله، وغيرها.', href: '/templates#tpl-letters', button: 'اطّلع على الحزمة', wa: 'article-wa-letters' },
+};
+const cta = slugCtas[entry.id] ?? ctas[d.category];
 
 const jsonLd: object[] = [
   {

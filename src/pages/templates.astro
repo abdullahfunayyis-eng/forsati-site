@@ -6,9 +6,14 @@ import { goHref } from '../go';
 
 const ready = Boolean(SITE.whatsapp);
 const anyPayment = products.some((p) => paymentLink(p.key));
+const groups = [
+  { id: 'cv-interview', title: 'السيرة الذاتية والمقابلات', keys: ['tpl-cv', 'tpl-guide', 'tpl-bundle', 'tpl-bank'] },
+  { id: 'rights-salary', title: 'حقوقك والتفاوض والخطابات', keys: ['tpl-rights', 'tpl-salary', 'tpl-letters'] },
+].map((g) => ({ ...g, items: g.keys.map((k) => products.find((p) => p.key === k)!).filter(Boolean) }));
 const faq = [
   { q: 'كيف أستلم الملفات؟', a: 'بعد تأكيد الدفع نرسل الملفات إليك عبر واتساب أو البريد الإلكتروني، عادةً خلال 24 ساعة.' },
-  { q: 'هل أحتاج برنامجاً خاصاً؟', a: 'قالب السيرة بصيغة Word ويُفتح في Microsoft Word أو Google Docs أو Pages. والدليل بصيغة PDF ويُفتح على أي جوال أو حاسب.' },
+  { q: 'هل أحتاج برنامجاً خاصاً؟', a: 'قالب السيرة وحزمة الخطابات بصيغة Word، وتُفتح في Microsoft Word أو Google Docs أو Pages. والأدلة والكتاب بصيغة PDF، وتُفتح على أي جوال أو حاسب.' },
+  { q: 'هل كتاب «حقوقك في نظام العمل» استشارة قانونية؟', a: 'لا. الكتاب للتوعية، ويشرح القواعد العامة في نظام العمل ونظام التأمينات الاجتماعية مع أمثلة محسوبة. قد تنطبق على حالتك تفاصيل أو استثناءات أخرى، فراجع وزارة الموارد البشرية أو مختصاً قانونياً قبل أي قرار مهم.' },
   { q: 'هل القالب يضمن اجتياز أنظمة الفرز الآلي (ATS)؟', a: 'لا يوجد قالب يضمن ذلك. القالب مصمم بتنسيق بسيط يسهل على هذه الأنظمة قراءته، لكن الأهم أن يطابق محتوى سيرتك متطلبات الوظيفة.' },
   { q: 'هل يمكن استرداد المبلغ؟', a: 'لأنها ملفات رقمية، لا يُسترد ثمنها بعد إرسالها إليك، إلا إذا كان الملف تالفاً أو مختلفاً جوهرياً عن وصفه ولم نتمكن من إصلاحه. التفاصيل في صفحة سياسة الاسترجاع والإلغاء.' },
   { q: 'أفضّل أن يكتب لي مختص سيرتي، ما الخيار؟', a: 'لدينا خدمة كتابة سيرة ذاتية احترافية تبدأ من 49 ريالاً للمراجعة. تفاصيلها في صفحة خدمة السيرة الذاتية.' },
@@ -29,39 +34,46 @@ const jsonLd = [
   },
 ];
 ---
-<Base title="قوالب سيرة ذاتية ودليل المقابلة الشخصية" description="قالب سيرة ذاتية متوافق مع أنظمة الفرز الآلي بالعربي والإنجليزي، ودليل المقابلة الشخصية بـ25 سؤالاً ونماذج إجابات. من 29 ريالاً." jsonLd={jsonLd}>
+<Base title="قوالب وأدلة التوظيف: السيرة والمقابلة وحقوق العمل" description="قالب سيرة ذاتية ATS، ودليل المقابلة، وبنك 90 سؤالاً حسب القطاع، وكتاب حقوقك في نظام العمل، ودليل التفاوض على الراتب، و15 خطاباً جاهزاً. من 29 ريالاً." jsonLd={jsonLd}>
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">القوالب والأدلة</p>
       <h1>جهّز سيرتك ومقابلتك بنفسك</h1>
-      <p class="lead">ملفات عملية جاهزة تختصر عليك الوقت: قالب سيرة ذاتية بتنسيق بسيط تقرؤه أنظمة الفرز الآلي، ودليل يحضّرك لأسئلة المقابلة الشخصية.</p>
+      <p class="lead">ملفات عملية جاهزة تختصر عليك الوقت: قالب سيرة ذاتية تقرؤه أنظمة الفرز الآلي، وأدلة تحضّرك للمقابلة وللتفاوض على راتبك، وكتاب يشرح حقوقك في نظام العمل، وخطابات جاهزة للتعديل.</p>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <h2 class="sr-only">المنتجات والأسعار</h2>
-      <div class="plans">
-        {products.map((p) => (
-          <div class={`plan${p.featured ? ' featured' : ''}`}>
-            {p.featured && <span class="tag">الأوفر</span>}
-            <h3 style="margin:0">{p.name}</h3>
-            <div class="price">{p.price} <span class="small muted">ريال</span></div>
-            <div class="small muted">{p.format}</div>
-            <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
-            {paymentLink(p.key) ? (
-              <>
-                <a class="btn btn-primary" href={goHref(`${p.key}-pay`)}>ادفع الآن ({p.price} ريال)</a>
-                {ready && <a class="btn btn-outline" href={goHref(`${p.key}-ask`)}>اسأل قبل الشراء</a>}
-              </>
-            ) : ready ? (
-              <a class="btn btn-primary" href={goHref(`${p.key}-wa`)}>اطلب عبر واتساب</a>
-            ) : (
-              <a class="btn btn-outline" aria-disabled="true">قريباً</a>
-            )}
+      <nav class="tags" aria-label="أقسام المنتجات">
+        {groups.map((g) => <a class="tag" href={`#${g.id}`}>{g.title}</a>)}
+      </nav>
+      {groups.map((g) => (
+        <>
+          <h2 id={g.id} style="margin-top:1.5rem">{g.title}</h2>
+          <div class="plans">
+            {g.items.map((p) => (
+              <div class={`plan${p.featured ? ' featured' : ''}`} id={p.key}>
+                {p.featured && <span class="tag">الأوفر</span>}
+                <h3 style="margin:0">{p.name}</h3>
+                <div class="price">{p.price} <span class="small muted">ريال</span></div>
+                <div class="small muted">{p.format}</div>
+                <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+                {paymentLink(p.key) ? (
+                  <>
+                    <a class="btn btn-primary" href={goHref(`${p.key}-pay`)}>ادفع الآن ({p.price} ريال)</a>
+                    {ready && <a class="btn btn-outline" href={goHref(`${p.key}-ask`)}>اسأل قبل الشراء</a>}
+                  </>
+                ) : ready ? (
+                  <a class="btn btn-primary" href={goHref(`${p.key}-wa`)}>اطلب عبر واتساب</a>
+                ) : (
+                  <a class="btn btn-outline" aria-disabled="true">قريباً</a>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </>
+      ))}
       <p class="small muted" style="margin-top:1rem">الأسعار بالريال السعودي. التسليم عبر واتساب أو البريد الإلكتروني بعد تأكيد الدفع.{anyPayment && ' الدفع عبر بوابة دفع مرخّصة، ولا نطلب بيانات بطاقتك عبر واتساب أبداً.'} اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a>.</p>
     </div>
   </section>

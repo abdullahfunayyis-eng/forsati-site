@@ -26,6 +26,10 @@ export const SITE = {
     'tpl-cv': '',
     'tpl-guide': '',
     'tpl-bundle': '',
+    'tpl-rights': '',
+    'tpl-salary': '',
+    'tpl-bank': '',
+    'tpl-letters': '',
   } as Record<string, string>,
 };
 

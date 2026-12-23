@@ -23,7 +23,10 @@ export const goTargets = (): GoTarget[] => {
   list.push({ slug: 'float-wa', label: 'واتساب', url: whatsappLink('مرحباً، لدي استفسار عن خدمات فرصتي.') });
   list.push({ slug: 'article-wa', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي وأرغب في طلب خدمة كتابة السيرة الذاتية.') });
   list.push({ slug: 'article-wa-cv', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن السيرة الذاتية وأرغب في الاستفسار عن القالب أو خدمة الكتابة.') });
-  list.push({ slug: 'article-wa-interview', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن المقابلات وأرغب في الاستفسار عن دليل المقابلة الشخصية.') });
+  list.push({ slug: 'article-wa-interview', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن المقابلات وأرغب في الاستفسار عن دليل المقابلة أو بنك الأسئلة.') });
+  list.push({ slug: 'article-wa-rights', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن حقوق الموظف وأرغب في الاستفسار عن كتاب «حقوقك في نظام العمل».') });
+  list.push({ slug: 'article-wa-salary', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي عن التفاوض على الراتب وأرغب في الاستفسار عن دليل التفاوض.') });
+  list.push({ slug: 'article-wa-letters', label: 'واتساب', url: whatsappLink('مرحباً، قرأت مقالاً في فرصتي وأرغب في الاستفسار عن حزمة الخطابات الجاهزة.') });
   list.push({ slug: 'contact-wa', label: 'واتساب', url: whatsappLink('مرحباً، لدي استفسار بخصوص موقع فرصتي.') });
   return list.filter((t) => t.url);
 };

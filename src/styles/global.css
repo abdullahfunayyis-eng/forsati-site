@@ -155,3 +155,4 @@ a.card:hover { border-color: var(--brand); transform: translateY(-2px); color: i
 .field .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; }
 .field .check input { width: auto; margin-top: .35rem; }
 .site-footer { padding-bottom: 5.5rem; } /* مساحة للزر العائم حتى لا يغطي آخر سطر */
+[id] { scroll-margin-top: 5rem; }
