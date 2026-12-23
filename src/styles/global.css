@@ -484,3 +484,23 @@ a.card:hover { border-color: var(--g-300); box-shadow: var(--sh-md); transform: 
 .prose strong { color: var(--n-900); }
 .field input[type="checkbox"], .field input[type="radio"] { min-height: 0; width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--g-700); }
 .field .check { line-height: 1.7; }
+.prose pre { white-space: pre-wrap; word-break: break-word; direction: rtl; text-align: start; background: var(--g-50); color: var(--g-900); border: 1px solid var(--n-200); border-inline-start: 4px solid var(--g-600); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); margin: var(--sp-4) 0 var(--sp-5); font-size: 1rem; line-height: 1.9; overflow: visible; }
+.prose pre code, .prose pre { font-family: inherit; letter-spacing: 0; }
+.prose :not(pre) > code { font-family: inherit; background: var(--g-50); padding: .05rem .35rem; border-radius: 6px; }
+.prose pre, .prose pre.astro-code { background-color: var(--g-50) !important; color: var(--g-900) !important; }
+.prose pre span { color: inherit !important; }
+.prose table { display: table; width: 100%; }
+@media (max-width: 520px) { .prose table { font-size: .88rem; } .prose th, .prose td { padding: .55rem .6rem; } }
+.pg-hero-sm { padding-block: var(--sp-8) var(--sp-8); }
+@media (min-width: 860px) { .pg-hero-sm { padding-block: var(--sp-12) var(--sp-10); } }
+.pg-hero-sm .pg-note { margin-top: var(--sp-2); }
+.doc { padding-block: var(--sp-8) var(--sp-10); }
+.doc > h2:first-child, .doc > p:first-child { margin-top: 0; }
+.doc-more { padding-bottom: var(--sp-16); }
+.doc-more p { margin: 0 0 var(--sp-3); font-weight: 700; color: var(--g-800); }
+.doc-more div { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.doc-more a { padding: .5rem 1rem; border-radius: var(--r-full); border: 1px solid var(--n-200); background: #fff; color: var(--g-800); font-weight: 600; font-size: .92rem; text-decoration: none; }
+.doc-more a:hover { border-color: var(--g-300); background: var(--g-50); }
+.prose a.btn { text-decoration: none; }
+.prose a.btn-primary, .prose a.btn-gold { color: #fff; }
+.prose a.btn-outline { color: var(--g-800); }

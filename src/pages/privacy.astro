@@ -4,10 +4,15 @@ import { SITE } from '../config';
 const owner = SITE.legal.entityName || 'مالك موقع فرصتي';
 ---
 <Base title="سياسة الخصوصية" description="كيف يجمع موقع فرصتي البيانات الشخصية ويستخدمها ويحميها، وحقوقك وفق نظام حماية البيانات الشخصية في السعودية.">
-  <div class="narrow prose">
-    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / سياسة الخصوصية</nav>
-    <h1>سياسة الخصوصية</h1>
-    <p class="muted">آخر تحديث: 21 ديسمبر 2026</p>
+  <section class="pg-hero pg-hero-sm">
+    <div class="narrow">
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">سياسة الخصوصية</li></ol>
+      <p class="ds-kicker">السياسات</p>
+      <h1>سياسة الخصوصية</h1>
+      <p class="pg-note">آخر تحديث: 21 ديسمبر 2026</p>
+    </div>
+  </section>
+  <div class="narrow prose doc doc-privacy">
     <p>نلتزم بحماية بياناتك الشخصية وفق <strong>نظام حماية البيانات الشخصية</strong> في المملكة العربية السعودية ولوائحه. توضح هذه السياسة ما نجمعه، ولماذا، وكيف نحميه، وما حقوقك.</p>
 
     <h2>الجهة المسؤولة عن البيانات</h2>
@@ -64,4 +69,8 @@ const owner = SITE.legal.entityName || 'مالك موقع فرصتي';
     <h2>التعديلات</h2>
     <p>قد نحدّث هذه السياسة، ونذكر تاريخ آخر تحديث أعلى الصفحة. وإذا كان التغيير جوهرياً نوضحه بشكل بارز في الموقع.</p>
   </div>
+  <nav class="narrow doc-more" aria-label="سياسات أخرى">
+    <p>سياسات أخرى</p>
+    <div><a href="/terms">الشروط والأحكام</a><a href="/refund">سياسة الاسترجاع والإلغاء</a><a href="/contact">تواصل معنا</a></div>
+  </nav>
 </Base>

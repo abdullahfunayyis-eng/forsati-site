@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import Icon from '../../components/Icon.astro';
 
 const articles = (await getCollection('guide')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
 const order = ['السيرة الذاتية', 'المقابلات', 'حقوق الموظف', 'البحث عن عمل'];
@@ -8,27 +9,71 @@ const slugs: Record<string, string> = { 'السيرة الذاتية': 'cv', 'ا
 const cats = [...new Set([...order, ...articles.map((a) => a.data.category)])]
   .map((name, i) => ({ name, id: slugs[name] ?? `cat-${i}`, items: articles.filter((a) => a.data.category === name) }))
   .filter((c) => c.items.length);
+const icons: Record<string, string> = { 'السيرة الذاتية': 'cv', 'المقابلات': 'chat', 'حقوق الموظف': 'shield', 'البحث عن عمل': 'briefcase' };
+const mins = (body = '') => Math.max(2, Math.round(body.split(/\s+/).length / 200));
 ---
 <Base title="دليل التوظيف: السيرة الذاتية والمقابلات وحقوق الموظف" description="مقالات عملية عن كتابة السيرة الذاتية، والمقابلات الشخصية، وخطاب التقديم، وحقوق الموظف في نظام العمل السعودي.">
-  <div class="wrap">
-    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / الدليل</nav>
-    <h1>دليل التوظيف</h1>
-    <p class="muted">أدلة عملية لكل خطوة في رحلة البحث عن عمل في السعودية.</p>
-    <nav class="tags" aria-label="أقسام الدليل" style="margin-top:1rem">
-      {cats.map((c) => <a class="tag" href={`#${c.id}`}>{c.name} ({c.items.length})</a>)}
-    </nav>
+  <section class="pg-hero">
+    <div class="wrap">
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">الدليل</li></ol>
+      <p class="ds-kicker">{articles.length} دليلاً مجانياً</p>
+      <h1>دليل التوظيف</h1>
+      <p class="ds-lead">أدلة عملية لكل خطوة في رحلة البحث عن عمل في السعودية.</p>
+      <nav class="gd-cats" aria-label="أقسام الدليل">
+        {cats.map((c) => <a href={`#${c.id}`}><Icon name={icons[c.name] ?? 'book'} />{c.name} <span>{c.items.length}</span></a>)}
+      </nav>
+    </div>
+  </section>
+
+  <div class="wrap gd-body">
     {cats.map((c) => (
-      <section id={c.id} aria-labelledby={`h-${c.id}`}>
-        <h2 id={`h-${c.id}`}>{c.name}</h2>
-        <div class="grid">
+      <section id={c.id} aria-labelledby={`h-${c.id}`} class="gd-sec">
+        <h2 id={`h-${c.id}`}><span class="ico-box"><Icon name={icons[c.name] ?? 'book'} /></span>{c.name}</h2>
+        <div class="gd-grid">
           {c.items.map((a) => (
-            <a class="card" href={`/guide/${a.id}`}>
+            <a class="ds-card gd-card" href={`/guide/${a.id}`}>
+              <span class="gd-meta"><span class="badge is-line">{c.name}</span><span><Icon name="clock" />{mins(a.body)} دقائق قراءة</span></span>
               <h3>{a.data.title}</h3>
               <p>{a.data.description}</p>
+              <span class="ds-link">اقرأ الدليل<Icon name="arrow" /></span>
             </a>
           ))}
         </div>
       </section>
     ))}
   </div>
+
+  <section class="ds-section">
+    <div class="wrap">
+      <div class="ds-cta">
+        <h2>تفضّل أن يكتب لك مختص سيرتك؟</h2>
+        <p>ابدأ بمراجعة سيرتك الحالية بـ 49 ريالاً، أو تصفّح الأدوات المجانية لحساب مستحقاتك.</p>
+        <div class="pg-actions">
+          <a class="btn btn-gold btn-lg" href="/cv">خدمة السيرة الذاتية</a>
+          <a class="btn btn-on-ink btn-lg" href="/tools">الأدوات المجانية</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .gd-cats { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-6); }
+  .gd-cats a { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: var(--r-full); background: #fff; border: 1px solid var(--n-200); color: var(--g-800); font-weight: 600; font-size: .92rem; text-decoration: none; box-shadow: var(--sh-xs); transition: border-color var(--dur), background var(--dur); }
+  .gd-cats a:hover { border-color: var(--g-300); background: var(--g-50); }
+  .gd-cats a span { display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.5rem; padding-inline: .35rem; border-radius: var(--r-full); background: var(--g-100); font-size: .78rem; }
+  .gd-cats :global(.ico) { width: 1.05rem; height: 1.05rem; }
+  .gd-body { padding-block: var(--sp-10) var(--sp-4); }
+  .gd-sec { scroll-margin-top: 6rem; margin-bottom: var(--sp-12); }
+  .gd-sec h2 { display: flex; align-items: center; gap: var(--sp-3); color: var(--g-800); font-size: var(--fs-h3, 1.4rem); margin: 0 0 var(--sp-5); }
+  .gd-grid { display: grid; gap: var(--sp-4); }
+  @media (min-width: 700px) { .gd-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1040px) { .gd-grid { grid-template-columns: repeat(3, 1fr); } }
+  .gd-card { display: flex; flex-direction: column; gap: var(--sp-3); text-decoration: none; color: inherit; }
+  .gd-card h3 { margin: 0; font-size: 1.08rem; line-height: 1.6; color: var(--g-900); }
+  .gd-card p { margin: 0; color: var(--n-600); font-size: .95rem; line-height: 1.8; flex: 1; }
+  .gd-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--n-600); }
+  .gd-meta > span:last-child { display: inline-flex; align-items: center; gap: .3rem; }
+  .gd-meta :global(.ico) { width: .95rem; height: .95rem; }
+  .gd-card .ds-link :global(.ico) { width: 1rem; height: 1rem; }
+</style>

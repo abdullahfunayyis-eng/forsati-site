@@ -2,17 +2,41 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
 import { goHref } from '../go';
+import Icon from '../components/Icon.astro';
 const wa = SITE.whatsapp ? goHref('contact-wa') : '';
 ---
 <Base title="تواصل معنا" description="تواصل مع فريق فرصتي للاستفسارات والملاحظات وتصحيح المحتوى.">
-  <div class="narrow prose">
-    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / تواصل معنا</nav>
-    <h1>تواصل معنا</h1>
+  <section class="pg-hero pg-hero-sm">
+    <div class="narrow">
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">تواصل معنا</li></ol>
+      <p class="ds-kicker">نسعد بسماعك</p>
+      <h1>تواصل معنا</h1>
+    </div>
+  </section>
+  <div class="narrow prose doc doc-contact">
     <p>يسعدنا تلقي استفساراتك وملاحظاتك، وطلبات تصحيح المحتوى.</p>
     {wa ? (
-      <p><a class="btn btn-primary" href={wa}>راسلنا عبر واتساب</a></p>
+      <div class="ct-card">
+        <span class="ico-box"><Icon name="whatsapp" /></span>
+        <div><strong>واتساب</strong><span>أسرع طريقة للوصول إلينا، وتصلك رسالة جاهزة.</span></div>
+        <a class="btn btn-primary" href={wa}><Icon name="whatsapp" />راسلنا عبر واتساب</a>
+      </div>
     ) : (
       <p class="notice">قنوات التواصل تُفعّل قريباً.</p>
     )}
   </div>
+  <section class="narrow doc-more" aria-label="روابط مفيدة">
+    <p>قد تجد إجابتك هنا</p>
+    <div><a href="/cv#plans">باقات السيرة الذاتية</a><a href="/store#faq">أسئلة المتجر</a><a href="/employers">نشر وظيفة</a><a href="/refund">سياسة الاسترجاع</a><a href="/privacy">سياسة الخصوصية</a></div>
+  </section>
 </Base>
+
+<style>
+  .ct-card { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3) var(--sp-4); align-items: center; margin: var(--sp-6) 0; padding: var(--sp-6); border: 1px solid var(--n-200); border-radius: var(--r-xl); background: #fff; box-shadow: var(--sh-md); }
+  .ct-card strong { display: block; color: var(--n-900); font-size: 1.1rem; }
+  .ct-card span:not(.ico-box) { color: var(--n-600); font-size: var(--fs-sm); line-height: 1.7; }
+  .ct-card .btn { grid-column: 1 / -1; text-decoration: none; }
+  @media (min-width: 640px) { .ct-card { grid-template-columns: auto 1fr auto; } .ct-card .btn { grid-column: auto; } }
+  .ct-card :global(.ico) { width: 1.1rem; height: 1.1rem; }
+  .ct-card .ico-box :global(.ico) { width: 24px; height: 24px; }
+</style>

@@ -2,10 +2,15 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="الشروط والأحكام" description="شروط استخدام موقع فرصتي وخدمة كتابة السيرة الذاتية: الطلب والدفع والتسليم والتعديلات والمسؤولية.">
-  <div class="narrow prose">
-    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / الشروط والأحكام</nav>
-    <h1>الشروط والأحكام</h1>
-    <p class="muted">آخر تحديث: 21 ديسمبر 2026</p>
+  <section class="pg-hero pg-hero-sm">
+    <div class="narrow">
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">الشروط والأحكام</li></ol>
+      <p class="ds-kicker">السياسات</p>
+      <h1>الشروط والأحكام</h1>
+      <p class="pg-note">آخر تحديث: 21 ديسمبر 2026</p>
+    </div>
+  </section>
+  <div class="narrow prose doc doc-terms">
     <p>باستخدامك موقع forsatijobs.com أو طلب إحدى خدماته فإنك توافق على هذه الشروط. تخضع هذه الشروط لأنظمة المملكة العربية السعودية.</p>
 
     <h2>طبيعة المحتوى</h2>
@@ -47,4 +52,8 @@ import Base from '../layouts/Base.astro';
     <h2>التعديلات والتواصل</h2>
     <p>قد نحدّث هذه الشروط، ونذكر تاريخ آخر تحديث أعلى الصفحة. وتطبق الشروط السارية وقت الطلب على ذلك الطلب. للاستفسار: <a href="/contact">تواصل معنا</a>.</p>
   </div>
+  <nav class="narrow doc-more" aria-label="سياسات أخرى">
+    <p>سياسات أخرى</p>
+    <div><a href="/privacy">سياسة الخصوصية</a><a href="/refund">سياسة الاسترجاع والإلغاء</a><a href="/contact">تواصل معنا</a></div>
+  </nav>
 </Base>

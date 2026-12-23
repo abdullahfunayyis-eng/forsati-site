@@ -2,9 +2,14 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="من نحن" description="فرصتي دليل عملي للتوظيف في السعودية، يساعد الباحثين عن عمل بأدلة وأدوات مجانية وخدمة سيرة ذاتية احترافية.">
-  <div class="narrow prose">
-    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / من نحن</nav>
-    <h1>من نحن</h1>
+  <section class="pg-hero pg-hero-sm">
+    <div class="narrow">
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">من نحن</li></ol>
+      <p class="ds-kicker">عن فرصتي</p>
+      <h1>من نحن</h1>
+    </div>
+  </section>
+  <div class="narrow prose doc doc-about">
     <p>فرصتي (FORSSATI) دليل عملي للتوظيف في المملكة العربية السعودية. نساعد الباحثين عن عمل على الاستعداد لوظيفتهم القادمة بثلاثة أشياء:</p>
     <ul>
       <li><strong>أدلة مكتوبة بوضوح</strong> عن السيرة الذاتية والمقابلات وحقوق الموظف.</li>
@@ -15,4 +20,19 @@ import Base from '../layouts/Base.astro';
     <p>نعتمد على المصادر الرسمية، ونذكر تاريخ آخر تحديث في كل مقال. إذا وجدت معلومة تحتاج تصحيحاً، <a href="/contact">راسلنا</a> وسنراجعها.</p>
     <p>فرصتي ليس جهة توظيف ولا يمثل أي جهة حكومية. للتقديم على الوظائف نوجّهك دائماً إلى الموقع الرسمي للجهة.</p>
   </div>
+  <section class="narrow ab-cta">
+    <div class="ds-cta">
+      <h2>ابدأ من حيث تحتاج</h2>
+      <p>اقرأ الأدلة المجانية، أو احسب مستحقاتك بالأدوات، أو اطلب من مختص كتابة سيرتك.</p>
+      <div class="pg-actions">
+        <a class="btn btn-gold btn-lg" href="/cv">خدمة السيرة الذاتية</a>
+        <a class="btn btn-on-ink btn-lg" href="/guide">دليل التوظيف</a>
+        <a class="btn btn-on-ink btn-lg" href="/tools">الأدوات المجانية</a>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .ab-cta { padding-bottom: var(--sp-16); }
+</style>

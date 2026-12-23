@@ -2,10 +2,15 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="سياسة الاسترجاع والإلغاء" description="متى يحق لك إلغاء طلب خدمة السيرة الذاتية واسترداد المبلغ في فرصتي، وكيف تطلب ذلك ومدة إعادة المبلغ.">
-  <div class="narrow prose">
-    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / سياسة الاسترجاع والإلغاء</nav>
-    <h1>سياسة الاسترجاع والإلغاء</h1>
-    <p class="muted">آخر تحديث: 21 ديسمبر 2026</p>
+  <section class="pg-hero pg-hero-sm">
+    <div class="narrow">
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">سياسة الاسترجاع والإلغاء</li></ol>
+      <p class="ds-kicker">السياسات</p>
+      <h1>سياسة الاسترجاع والإلغاء</h1>
+      <p class="pg-note">آخر تحديث: 21 ديسمبر 2026</p>
+    </div>
+  </section>
+  <div class="narrow prose doc doc-refund">
     <p>هدفنا أن تكون راضياً عن سيرتك الذاتية. هذه السياسة توضح حقوقك بوضوح ودون شروط مخفية.</p>
 
     <h2>خدمة كتابة السيرة الذاتية</h2>
@@ -28,4 +33,8 @@ import Base from '../layouts/Base.astro';
     <h2>الاشتراكات (عند توفرها)</h2>
     <p>نرسل تذكيراً قبل كل تجديد، ويمكنك الإلغاء في أي وقت ويتوقف التجديد التالي. لا تجديد مخفي.</p>
   </div>
+  <nav class="narrow doc-more" aria-label="سياسات أخرى">
+    <p>سياسات أخرى</p>
+    <div><a href="/privacy">سياسة الخصوصية</a><a href="/terms">الشروط والأحكام</a><a href="/contact">تواصل معنا</a></div>
+  </nav>
 </Base>
