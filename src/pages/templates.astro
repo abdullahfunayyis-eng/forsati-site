@@ -24,8 +24,36 @@ const jsonLd = [
     '@type': 'Product',
     name: p.name,
     description: p.items.join('، '),
+    image: `${SITE.url}/products/${p.key}.png`,
+    sku: p.key,
     brand: { '@type': 'Brand', name: SITE.name },
-    offers: { '@type': 'Offer', price: String(p.price), priceCurrency: 'SAR', url: `${SITE.url}/templates` },
+    offers: {
+      '@type': 'Offer',
+      price: String(p.price),
+      priceCurrency: 'SAR',
+      url: `${SITE.url}/templates#${p.key}`,
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+      // منتج رقمي يُسلَّم إلكترونياً داخل السعودية خلال يوم، بلا رسوم شحن.
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'SAR' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'SA' },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+        },
+      },
+      // الملفات الرقمية لا تُسترجع بعد التسليم (التفاصيل في /refund).
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'SA',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+        merchantReturnLink: `${SITE.url}/refund`,
+      },
+    },
   })),
   {
     '@context': 'https://schema.org',
