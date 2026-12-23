@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
+import Icon from '../components/Icon.astro';
 
 const ready = Boolean(SITE.whatsapp);
 const faq = [
@@ -16,18 +17,34 @@ const jsonLd = {
 };
 ---
 <Base title="انشر وظيفتك — لأصحاب العمل والشركات" description="أرسل تفاصيل وظيفتك الشاغرة إلى فرصتي لتصل إلى الباحثين عن عمل في السعودية. نراجع كل وظيفة يدوياً ونتواصل معك خلال يومي عمل." jsonLd={jsonLd}>
-  <section class="hero">
+  <section class="pg-hero">
     <div class="wrap">
-      <p class="eyebrow">لأصحاب العمل والشركات</p>
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">لأصحاب العمل</li></ol>
+      <p class="ds-kicker">لأصحاب العمل والشركات</p>
       <h1>انشر وظيفتك في فرصتي</h1>
-      <p class="lead">يزور فرصتي باحثون عن عمل في السعودية يقرؤون أدلة السيرة الذاتية والمقابلات. أرسل تفاصيل وظيفتك الشاغرة، ونراجعها يدوياً ونتواصل معك خلال يومي عمل.</p>
+      <p class="ds-lead">يزور فرصتي باحثون عن عمل في السعودية يقرؤون أدلة السيرة الذاتية والمقابلات. أرسل تفاصيل وظيفتك الشاغرة، ونراجعها يدوياً ونتواصل معك خلال يومي عمل.</p>
+      {ready && <div class="pg-actions"><a class="btn btn-primary btn-lg" href="#job">أرسل تفاصيل الوظيفة</a><a class="btn btn-outline btn-lg" href="#terms">شروط قبول الوظائف</a></div>}
+      <ul class="pg-facts">
+        <li><Icon name="shield" />مراجعة يدوية لكل وظيفة</li>
+        <li><Icon name="clock" />نتواصل معك خلال يومي عمل</li>
+        <li><Icon name="check" />التقديم مجاني للمتقدمين</li>
+      </ul>
     </div>
   </section>
 
-  <section class="section">
-    <div class="narrow">
-      <h2>أرسل تفاصيل الوظيفة</h2>
-      <p class="muted">تُرسل البيانات إلينا عبر واتساب عند الضغط على زر الإرسال. لا يحفظ الموقع أي بيانات تكتبها هنا.</p>
+  <section class="ds-section">
+    <div class="wrap em-grid">
+      <aside class="em-side">
+        <p class="ds-kicker">كيف تتم العملية؟</p>
+        <ol class="ds-steps em-steps">
+          <li><strong>أرسل التفاصيل</strong>عبر النموذج، وتصلنا رسالة واتساب جاهزة.</li>
+          <li><strong>نراجع الوظيفة يدوياً</strong>ونتواصل معك خلال يومي عمل.</li>
+          <li><strong>توافق على النص النهائي</strong>ولا ننشر أي وظيفة قبل موافقتك.</li>
+        </ol>
+      </aside>
+      <div class="em-form">
+      <h2 class="ds-title">أرسل تفاصيل الوظيفة</h2>
+      <p class="muted em-privacy"><Icon name="shield" />تُرسل البيانات إلينا عبر واتساب عند الضغط على زر الإرسال. لا يحفظ الموقع أي بيانات تكتبها هنا.</p>
       {ready ? (
         <form class="calc" id="job" novalidate>
           <div class="row-2">
@@ -77,16 +94,17 @@ const jsonLd = {
             <label class="check"><input type="checkbox" id="confirm" name="confirm" required /> أؤكد أن الوظيفة حقيقية وشاغرة، وأن التقديم عليها مجاني للمتقدمين.</label>
           </div>
           <p class="notice" id="job-error" hidden role="alert">أكمل الحقول المطلوبة ووافق على التأكيد قبل الإرسال.</p>
-          <button class="btn btn-primary" type="submit">أرسل عبر واتساب</button>
+          <button class="btn btn-primary" type="submit"><Icon name="whatsapp" />أرسل عبر واتساب</button>
         </form>
       ) : (
         <p class="notice">نستقبل طلبات الشركات قريباً.</p>
       )}
+      </div>
     </div>
   </section>
 
-  <section class="section section-alt">
-    <div class="narrow prose">
+  <section class="ds-section is-tint" id="terms">
+    <div class="narrow prose em-terms">
       <h2>شروط قبول الوظائف</h2>
       <ul>
         <li>أن تكون الوظيفة <strong>حقيقية وشاغرة</strong> حالياً، لدى منشأة مسجلة نظامياً في المملكة.</li>
@@ -98,7 +116,7 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="ds-section">
     <div class="narrow faq">
       <h2>أسئلة شائعة</h2>
       {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
@@ -133,3 +151,15 @@ const jsonLd = {
     }
   </script>
 </Base>
+
+<style>
+  .em-grid { display: grid; gap: var(--sp-8); }
+  @media (min-width: 960px) { .em-grid { grid-template-columns: .75fr 1.25fr; align-items: start; } .em-side { position: sticky; top: 6rem; order: 0; } }
+  .em-steps { --cols: 1; margin-top: var(--sp-3); }
+  @media (min-width: 760px) and (max-width: 959px) { .em-steps { --cols: 3; } }
+  .em-form .ds-title { margin-bottom: var(--sp-2); }
+  .em-privacy { display: flex; gap: .45rem; align-items: flex-start; font-size: var(--fs-sm); line-height: 1.7; }
+  .em-privacy :global(.ico) { width: 1.05rem; height: 1.05rem; flex: none; margin-top: .25rem; color: var(--g-600); }
+  .em-terms { background: #fff; border: 1px solid var(--n-200); border-radius: var(--r-xl); padding: var(--sp-6) var(--sp-6) var(--sp-4); box-shadow: var(--sh-xs); }
+  .em-terms h2 { margin-top: 0; }
+</style>

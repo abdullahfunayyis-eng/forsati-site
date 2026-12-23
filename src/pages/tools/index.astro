@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { SITE } from '../../config';
+import Icon from '../../components/Icon.astro';
 
 const tools = [
   {
+    icon: 'wallet', example: { label: 'استقالة بعد 7 سنوات، أجر 10,000', value: '30,000 ريال' },
     href: '/tools/end-of-service',
     name: 'حاسبة مكافأة نهاية الخدمة',
     short: 'احسب مكافأتك التقديرية عند الاستقالة أو انتهاء العقد.',
@@ -16,6 +18,7 @@ const tools = [
     ],
   },
   {
+    icon: 'calc', example: { label: 'أساسي وسكن 7,500 ونقل 600، سعودي مسجّل قبل يوليو 2024', value: '7,368.75 ريال' },
     href: '/tools/net-salary',
     name: 'حاسبة الراتب الصافي',
     short: 'راتبك بعد خصم اشتراك التأمينات الاجتماعية.',
@@ -28,6 +31,7 @@ const tools = [
     ],
   },
   {
+    icon: 'calendar', example: { label: 'المادة 109', value: '21 يوماً | 30 بعد 5 سنوات' },
     href: '/tools/annual-leave',
     name: 'حاسبة رصيد الإجازة السنوية',
     short: 'كم يوماً تبقّى من إجازتك، وكم يساوي بالريال.',
@@ -49,35 +53,86 @@ const jsonLd = {
 };
 ---
 <Base title="أدوات مجانية للموظفين في السعودية" description="حاسبات مجانية للموظفين في السعودية، منها حاسبة مكافأة نهاية الخدمة، والراتب الصافي بعد التأمينات، ورصيد الإجازة السنوية." jsonLd={jsonLd}>
-  <div class="wrap">
-    <nav class="breadcrumb" aria-label="مسار التنقل"><a href="/">الرئيسية</a> / الأدوات</nav>
-    <h1>أدوات مجانية للموظفين في السعودية</h1>
-    <p class="muted">حاسبات سريعة مبنية على نصوص نظام العمل ونظام التأمينات الاجتماعية. تعمل في متصفحك مباشرة، دون تسجيل، ولا نحفظ أي رقم تدخله.</p>
-    <div class="grid" style="margin-top:1.5rem">
-      {tools.map((t) => (
-        <a class="card" href={t.href}>
-          <span class="tag">حاسبة</span>
-          <h2 style="font-size:1.15rem;margin:.25rem 0 .4rem">{t.name}</h2>
-          <p>{t.short}</p>
-        </a>
-      ))}
+  <section class="pg-hero">
+    <div class="wrap">
+      <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">الأدوات</li></ol>
+      <p class="ds-kicker">أدوات مجانية بلا تسجيل</p>
+      <h1>أدوات مجانية للموظفين في السعودية</h1>
+      <p class="ds-lead">حاسبات سريعة مبنية على نصوص نظام العمل ونظام التأمينات الاجتماعية. تعمل في متصفحك مباشرة، دون تسجيل، ولا نحفظ أي رقم تدخله.</p>
+      <ul class="pg-facts">
+        <li><Icon name="shield" />لا نحفظ أي رقم</li>
+        <li><Icon name="clock" />النتيجة فورية</li>
+        <li><Icon name="book" />مبنية على مواد النظام</li>
+      </ul>
     </div>
-  </div>
+  </section>
 
-  <div class="wrap narrow prose">
-    {tools.map((t) => (
-      <section>
-        <h2><a href={t.href}>{t.name}</a></h2>
-        <p>{t.what}</p>
-        <h3>ما الذي تحتاج إدخاله؟</h3>
-        <ul>{t.inputs.map((i) => <li>{i}</li>)}</ul>
-        <h3>متى تستخدمها؟</h3>
-        <p>{t.when}</p>
-        <p class="small">اقرأ أيضاً: {t.guides.map((g, i) => <>{i > 0 && '، '}<a href={g.href}>{g.text}</a></>)}.</p>
-      </section>
-    ))}
+  <section class="ds-section tl-list">
+    <div class="wrap">
+      <div class="tl-grid">
+        {tools.map((t, i) => (
+          <a class={`ds-card tl-card${i === 0 ? ' is-main' : ''}`} href={t.href}>
+            <span class="ico-box"><Icon name={t.icon} /></span>
+            <span class="badge is-free">مجانية</span>
+            <h2>{t.name}</h2>
+            <p>{t.short}</p>
+            <span class="tl-example"><small>مثال: {t.example.label}</small><b>{t.example.value}</b></span>
+            <span class="btn btn-primary btn-block">افتح الحاسبة<Icon name="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
 
-    <h2>قبل أن تعتمد على النتيجة</h2>
-    <p>كل النتائج تقديرية وللاسترشاد، وليست استشارة قانونية. قد يمنحك عقدك مزايا أكثر من الحد الأدنى في النظام، وقد تنطبق عليك حالات استثناء لا تغطيها الحاسبة. للتأكد من حالتك راجع وزارة الموارد البشرية والتنمية الاجتماعية، أو منصة التأمينات الاجتماعية، أو مختصاً قانونياً.</p>
-  </div>
+  <section class="ds-section is-tint">
+    <div class="wrap">
+      <div class="ds-head">
+        <p class="ds-kicker">دليل الاستخدام</p>
+        <h2 class="ds-title">ماذا تحسب كل أداة، ومتى تستخدمها؟</h2>
+      </div>
+      <div class="tl-details">
+        {tools.map((t) => (
+          <section class="ds-card tl-detail">
+            <h2><span class="ico-box"><Icon name={t.icon} /></span><a href={t.href}>{t.name}</a></h2>
+            <p>{t.what}</p>
+            <h3>ما الذي تحتاج إدخاله؟</h3>
+            <ul class="ds-checks">{t.inputs.map((i) => <li>{i}</li>)}</ul>
+            <h3>متى تستخدمها؟</h3>
+            <p>{t.when}</p>
+            <p class="tl-read">اقرأ أيضاً: {t.guides.map((g, i) => <>{i > 0 && '، '}<a href={g.href}>{g.text}</a></>)}.</p>
+          </section>
+        ))}
+      </div>
+      <div class="notice tl-note">
+        <h2>قبل أن تعتمد على النتيجة</h2>
+        <p>كل النتائج تقديرية وللاسترشاد، وليست استشارة قانونية. قد يمنحك عقدك مزايا أكثر من الحد الأدنى في النظام، وقد تنطبق عليك حالات استثناء لا تغطيها الحاسبة. للتأكد من حالتك راجع وزارة الموارد البشرية والتنمية الاجتماعية، أو منصة التأمينات الاجتماعية، أو مختصاً قانونياً.</p>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .tl-grid { display: grid; gap: var(--sp-4); }
+  @media (min-width: 760px) { .tl-grid { grid-template-columns: repeat(3, 1fr); } }
+  .tl-card { display: flex; flex-direction: column; gap: var(--sp-3); text-decoration: none; color: inherit; position: relative; }
+  .tl-card .badge { position: absolute; inset-block-start: var(--sp-6); inset-inline-end: var(--sp-6); }
+  .tl-card h2 { margin: 0; font-size: 1.2rem; color: var(--g-800); }
+  .tl-card p { margin: 0; color: var(--n-600); line-height: 1.8; flex: 1; }
+  .tl-card.is-main { border-color: var(--g-300); box-shadow: var(--sh-md); }
+  .tl-example { display: grid; gap: 2px; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--g-50); border: 1px dashed var(--g-300); }
+  .tl-example small { color: var(--n-600); font-size: var(--fs-xs); }
+  .tl-example b { color: var(--gold-700); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .tl-card .btn :global(.ico) { width: 1.1rem; height: 1.1rem; }
+  .tl-details { display: grid; gap: var(--sp-4); }
+  @media (min-width: 1000px) { .tl-details { grid-template-columns: repeat(3, 1fr); } }
+  .tl-detail h2 { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-3); font-size: 1.15rem; }
+  .tl-detail h2 a { color: var(--g-800); text-decoration: none; }
+  .tl-detail h2 a:hover { text-decoration: underline; }
+  .tl-detail h3 { font-size: 1rem; color: var(--n-900); margin: var(--sp-5) 0 var(--sp-2); }
+  .tl-detail p { margin: 0; color: var(--n-600); line-height: 1.9; }
+  .tl-detail .ds-checks { margin: 0; }
+  .tl-read { margin-top: var(--sp-4) !important; font-size: var(--fs-sm); }
+  .tl-note { margin-top: var(--sp-8); padding: var(--sp-6); }
+  .tl-note h2 { margin: 0 0 var(--sp-2); font-size: 1.15rem; color: #5f4a1c; }
+  .tl-note p { margin: 0; }
+</style>
