@@ -422,7 +422,7 @@ a.ds-card:focus-visible { outline: none; box-shadow: var(--ring), var(--sh-md); 
 .ds-cta { background: radial-gradient(40rem 18rem at 15% 0%, rgba(233,196,106,.16), transparent 60%), var(--g-900); color: #fff; border-radius: var(--r-xl); padding: var(--sp-10) var(--sp-6); text-align: center; }
 @media (min-width: 760px) { .ds-cta { padding: var(--sp-12); } }
 .ds-cta h2 { color: #fff; margin: 0; font-size: var(--fs-h2); }
-.ds-cta p { margin: var(--sp-3) auto 0; max-width: 36rem; color: rgba(255,255,255,.78); line-height: 1.85; }
+.ds-cta p { margin: var(--sp-3) auto 0; max-width: 36rem; color: #d3dfd9; line-height: 1.85; }
 .ds-cta .pg-actions { justify-content: center; }
 
 /* ===== ترقية الأنماط القديمة المشتركة إلى نظام التصميم (لا تغيّر المحتوى) ===== */
@@ -464,7 +464,7 @@ a.card:hover { border-color: var(--g-300); box-shadow: var(--sh-md); transform: 
 .cta-band { background: radial-gradient(36rem 16rem at 10% 0%, rgba(233,196,106,.16), transparent 60%), var(--g-900); border-radius: var(--r-xl); padding: var(--sp-8); box-shadow: var(--sh-md); }
 .cta-band .btn { background: var(--gold-500); color: #fff; border-color: var(--gold-500); }
 .cta-band .btn:hover { background: var(--gold-700); border-color: var(--gold-700); color: #fff; }
-.cta-band p { color: rgba(255,255,255,.78); line-height: 1.8; }
+.cta-band p { color: #d3dfd9; line-height: 1.8; }
 @media (max-width: 560px) { .cta-band .cta-actions { width: 100%; } .cta-band .cta-actions .btn { flex: 1 1 100%; } }
 
 .hero { background: radial-gradient(60rem 26rem at 85% -10%, rgba(18,163,122,.10), transparent 60%), linear-gradient(180deg, var(--g-50), #fff); border-bottom: 1px solid var(--n-200); padding: var(--sp-12) 0 var(--sp-10); }

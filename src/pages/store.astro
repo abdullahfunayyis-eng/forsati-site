@@ -117,7 +117,7 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
         <p class="st-sub">كل ملف مكتوب لوضع الموظف في السعودية، بأمثلة بالأرقام ونصوص جاهزة تعدّلها وترسلها.</p>
       </div>
       <div class="st-bento">
-        <article class="st-card st-card-ink" data-reveal>
+        <article class="st-card st-card-ink">
           <h3>أرقامك محسوبة أمامك</h3>
           <p>كل قاعدة في كتاب الحقوق ودليل التفاوض معها رقم المادة في نظام العمل، ومثال محسوب خطوة بخطوة تطبقه على راتبك.</p>
           <figure class="st-calc">
@@ -129,11 +129,11 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
             </dl>
           </figure>
         </article>
-        <article class="st-card" data-reveal style="--delay:.08s">
+        <article class="st-card">
           <h3>نصوص جاهزة بالعربي والإنجليزي</h3>
           <p>15 خطاباً وقالب سيرة بصيغة Word: تستبدل ما بين القوسين ببياناتك وترسل، من خطاب التغطية حتى طلب شهادة الخبرة.</p>
         </article>
-        <article class="st-card" data-reveal style="--delay:.14s">
+        <article class="st-card">
           <h3>تسأل قبل أن تشتري</h3>
           <p>راسلنا على واتساب لنقترح الملف المناسب لوضعك، وتصلك الملفات بعد الدفع خلال 24 ساعة.</p>
         </article>
@@ -252,7 +252,7 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
   .st-card p { margin: .75rem 0 0; line-height: 1.8; color: var(--muted); }
   .st-card-ink { background: var(--g-900); border-color: var(--g-900); display: flex; flex-direction: column; }
   .st-card-ink h3 { color: #fff; font-size: 1.5rem; }
-  .st-card-ink p { color: rgba(255,255,255,.8); max-width: 28rem; }
+  .st-card-ink p { color: #d3dfd9; max-width: 28rem; }
   .st-calc { margin: 2rem 0 0; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); padding: 1.25rem; color: #fff; }
   @media (min-width: 860px) { .st-calc { margin-top: auto; } .st-card-ink p { margin-bottom: 2rem; } }
   .st-calc figcaption { font-size: .9rem; color: rgba(255,255,255,.7); }
