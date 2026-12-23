@@ -4,6 +4,7 @@ import { SITE, paymentLink } from '../config';
 import { plans } from '../data/cvPlans';
 import { goHref } from '../go';
 import { cvSamples } from '../data/cvSamples';
+import Icon from '../components/Icon.astro';
 
 const faq = [
   { q: 'كيف أستلم سيرتي؟', a: 'نرسل لك السيرة بصيغتي PDF وWord عبر واتساب أو البريد الإلكتروني.' },
@@ -28,58 +29,94 @@ const jsonLd = [
 ];
 const ready = Boolean(SITE.whatsapp);
 const anyPayment = plans.some((p) => paymentLink(p.key));
+const ordered = [...plans].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
 ---
 <Base title="كتابة سيرة ذاتية احترافية في السعودية" description="خدمة كتابة سيرة ذاتية احترافية بالعربية والإنجليزية، متوافقة مع أنظمة الفرز الآلي لدى الشركات، تبدأ من 49 ريالاً." jsonLd={jsonLd}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow">خدمة السيرة الذاتية</p>
-      <h1>سيرة ذاتية تفتح لك أبواب المقابلات</h1>
-      <p class="lead">نكتب سيرتك الذاتية بصياغة واضحة تُبرز إنجازاتك، ومتوافقة مع أنظمة الفرز الآلي التي تستخدمها الشركات قبل أن يقرأ أحد سيرتك.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#plans">اختر باقتك</a>
-        <a class="btn btn-outline" href="#samples">شاهد نماذج قبل وبعد</a>
+  <section class="pg-hero">
+    <div class="wrap pg-hero-grid">
+      <div>
+        <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">سيرتك الذاتية</li></ol>
+        <p class="ds-kicker">خدمة السيرة الذاتية</p>
+        <h1>سيرة ذاتية تفتح لك أبواب المقابلات</h1>
+        <p class="ds-lead">نكتب سيرتك الذاتية بصياغة واضحة تُبرز إنجازاتك، ومتوافقة مع أنظمة الفرز الآلي التي تستخدمها الشركات قبل أن يقرأ أحد سيرتك.</p>
+        <div class="pg-actions">
+          <a class="btn btn-primary btn-lg" href="#plans">اختر باقتك</a>
+          <a class="btn btn-outline btn-lg" href="#samples">شاهد نماذج قبل وبعد</a>
+        </div>
+        <ul class="pg-facts">
+          <li><Icon name="wallet" />من 49 ريالاً</li>
+          <li><Icon name="download" />تسليم بصيغتي PDF وWord</li>
+          <li><Icon name="whatsapp" />طلب مباشر عبر واتساب</li>
+        </ul>
+        {!ready && <p class="notice pg-note">نستقبل الطلبات قريباً جداً. تابع الصفحة خلال الأيام القادمة.</p>}
       </div>
-      {!ready && <p class="notice" style="max-width:560px;margin:1.5rem auto 0">نستقبل الطلبات قريباً جداً. تابع الصفحة خلال الأيام القادمة.</p>}
+      <aside class="cv-ladder" aria-label="ملخص الباقات">
+        <p class="cv-ladder-h">الباقات باختصار</p>
+        <ul>
+          {plans.map((p) => (
+            <li class={p.featured ? 'is-featured' : ''}>
+              <a href="#plans">
+                <span><b>{p.key === 'review' ? 'مراجعة السيرة' : `باقة ${p.name}`}</b><small>{p.days}</small></span>
+                <strong>{p.price} <small>ريال</small></strong>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="cv-ladder-foot"><Icon name="shield" />المراجعة تحسّن التوافق مع أنظمة ATS ولا تضمن اجتيازها.</p>
+      </aside>
     </div>
   </section>
 
-  <section class="section">
+  <section class="ds-section">
     <div class="wrap">
-      <h2 id="plans">الباقات</h2>
-      <div class="plans">
-        {plans.map((p) => (
-          <div class={`plan${p.featured ? ' featured' : ''}`}>
-            {p.featured && <span class="tag">الأنسب لأغلب المتقدمين</span>}
-            <h3 style="margin:0">{p.name}</h3>
-            <div class="price">{p.price} <span class="small muted">ريال</span></div>
-            <div class="small muted">التسليم {p.days}</div>
-            <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
-            {paymentLink(p.key) ? (
-              <>
-                <a class="btn btn-primary" href={goHref(`cv-pay-${p.key}`)}>ادفع الآن ({p.price} ريال)</a>
-                {ready && <a class="btn btn-outline" href={goHref(`cv-ask-${p.key}`)}>اسأل قبل الطلب</a>}
-              </>
-            ) : ready ? (
-              <a class="btn btn-primary" href={goHref(`cv-wa-${p.key}`)}>اطلب عبر واتساب</a>
-            ) : (
-              <a class="btn btn-outline" aria-disabled="true">قريباً</a>
-            )}
-          </div>
+      <div class="ds-head">
+        <p class="ds-kicker">الأسعار</p>
+        <h2 class="ds-title" id="plans">الباقات</h2>
+        <p class="ds-lead">اختر ما يناسب مرحلتك: مراجعة سريعة لسيرتك الحالية، أو سيرة جديدة كاملة بلغة أو بلغتين.</p>
+      </div>
+      <div class="cv-plans">
+        {ordered.map((p) => (
+          <article class={`ds-card cv-plan${p.featured ? ' is-featured' : ''}`}>
+            <div class="cv-plan-head">
+              <h3>{p.name}</h3>
+              {p.featured && <span class="badge is-gold">الأنسب لأغلب المتقدمين</span>}
+              {p.key === 'review' && <span class="badge">الأسرع</span>}
+            </div>
+            {p.featured && <p class="cv-plan-why">سيرتك بلغتين مع خطاب تقديم جاهز للإرسال.</p>}
+            <p class="ds-price"><strong>{p.price}</strong> ريال <span>التسليم {p.days}</span></p>
+            <ul class="ds-checks">{p.items.map((i) => <li>{i}</li>)}</ul>
+            {p.key === 'review' && <p class="cv-plan-note"><Icon name="shield" />تساعد المراجعة على تحسين التوافق مع أنظمة ATS، ولا تضمن اجتيازها.</p>}
+            <div class="cv-plan-actions">
+              {paymentLink(p.key) ? (
+                <>
+                  <a class={`btn btn-block ${p.featured ? 'btn-gold' : 'btn-primary'}`} href={goHref(`cv-pay-${p.key}`)}>ادفع الآن ({p.price} ريال)</a>
+                  {ready && <a class="btn btn-block btn-outline" href={goHref(`cv-ask-${p.key}`)}>اسأل قبل الطلب</a>}
+                </>
+              ) : ready ? (
+                <a class={`btn btn-block ${p.featured ? 'btn-gold' : 'btn-primary'}`} href={goHref(`cv-wa-${p.key}`)}><Icon name="whatsapp" />اطلب عبر واتساب</a>
+              ) : (
+                <a class="btn btn-block btn-outline" aria-disabled="true">قريباً</a>
+              )}
+            </div>
+          </article>
         ))}
       </div>
-      <p class="small muted" style="margin-top:1rem">الأسعار بالريال السعودي.{anyPayment && ' الدفع عبر بوابة دفع مرخّصة، ولا نطلب بيانات بطاقتك عبر واتساب أبداً.'} اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a>.</p>
+      <p class="pg-note">الأسعار بالريال السعودي.{anyPayment && ' الدفع عبر بوابة دفع مرخّصة، ولا نطلب بيانات بطاقتك عبر واتساب أبداً.'} اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a>.</p>
     </div>
   </section>
 
-  <section class="section section-alt" id="samples">
+  <section class="ds-section is-tint" id="samples">
     <div class="wrap">
-      <h2 style="margin-top:0">نماذج قبل وبعد</h2>
-      <p class="muted cv-intro">أمثلة كتبناها لتوضيح الفرق في الصياغة. الأسماء والشركات والأرقام كلها وهمية، وليست لعملاء.</p>
+      <div class="ds-head">
+        <p class="ds-kicker">الفرق في الصياغة</p>
+        <h2 class="ds-title">نماذج قبل وبعد</h2>
+        <p class="ds-lead">أمثلة كتبناها لتوضيح الفرق في الصياغة. الأسماء والشركات والأرقام كلها وهمية، وليست لعملاء.</p>
+      </div>
       {cvSamples.map((s) => (
         <article class="cv-sample" data-reveal>
           <header>
             <h3>{s.name}، {s.role}</h3>
-            <span class="tag">نموذج توضيحي</span>
+            <span class="badge is-line">نموذج توضيحي</span>
           </header>
           <div class="cv-pair">
             <div class="cv-sheet cv-before">
@@ -88,7 +125,7 @@ const anyPayment = plans.some((p) => paymentLink(p.key));
               <ul>{s.before.points.map((i) => <li>{i}</li>)}</ul>
             </div>
             <div class="cv-sheet cv-after">
-              <h4>بعد</h4>
+              <h4><Icon name="check" />بعد</h4>
               <p>{s.after.summary}</p>
               <ul>{s.after.points.map((i) => <li>{i}</li>)}</ul>
             </div>
@@ -99,43 +136,97 @@ const anyPayment = plans.some((p) => paymentLink(p.key));
     </div>
   </section>
 
-  <section class="section">
+  <section class="ds-section">
     <div class="wrap">
-      <h2>كيف تعمل الخدمة؟</h2>
-      <ol class="prose">
-        <li><strong>اختر الباقة</strong>{anyPayment ? ' وادفع عبر بوابة الدفع، أو تواصل معنا عبر واتساب.' : ' وتواصل معنا عبر واتساب.'}</li>
-        <li><strong>أرسل سيرتك الحالية</strong> إن وجدت، والوظيفة التي تستهدفها.</li>
-        <li><strong>نكتب سيرتك</strong> ونرسل لك المسودة الأولى في الموعد المحدد.</li>
-        <li><strong>نعدّلها معك</strong> حتى تصل إلى صيغتها النهائية بصيغتي PDF وWord.</li>
+      <div class="ds-head">
+        <p class="ds-kicker">الخطوات</p>
+        <h2 class="ds-title">كيف تعمل الخدمة؟</h2>
+      </div>
+      <ol class="ds-steps">
+        <li><strong>اختر الباقة</strong>{anyPayment ? 'وادفع عبر بوابة الدفع، أو تواصل معنا عبر واتساب.' : 'وتواصل معنا عبر واتساب.'}</li>
+        <li><strong>أرسل سيرتك الحالية</strong>إن وجدت، والوظيفة التي تستهدفها.</li>
+        <li><strong>نكتب سيرتك</strong>ونرسل لك المسودة الأولى في الموعد المحدد.</li>
+        <li><strong>نعدّلها معك</strong>حتى تصل إلى صيغتها النهائية بصيغتي PDF وWord.</li>
       </ol>
     </div>
   </section>
 
-  <section class="section">
-    <div class="narrow faq">
-      <h2>أسئلة شائعة</h2>
-      {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
-      <p class="muted" style="margin-top:1.5rem">تفضّل كتابة سيرتك بنفسك؟ ابدأ بـ <a href="/guide/how-to-write-cv-saudi">دليل كتابة السيرة الذاتية</a>.</p>
+  <section class="ds-section is-tint">
+    <div class="wrap ds-faq-grid">
+      <div>
+        <p class="ds-kicker">قبل أن تطلب</p>
+        <h2 class="ds-title">أسئلة شائعة</h2>
+        <p class="pg-note">تفضّل كتابة سيرتك بنفسك؟ ابدأ بـ <a href="/guide/how-to-write-cv-saudi">دليل كتابة السيرة الذاتية</a>.</p>
+      </div>
+      <div class="ds-faq">
+        {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
     </div>
   </section>
+
+  {ready && (
+    <section class="ds-section">
+      <div class="wrap">
+        <div class="ds-cta">
+          <h2>جاهز لسيرة ذاتية أقوى؟</h2>
+          <p>ابدأ بمراجعة سيرتك الحالية بـ 49 ريالاً، أو اختر باقة كاملة نكتب فيها سيرتك من البداية.</p>
+          <div class="pg-actions">
+            <a class="btn btn-gold btn-lg" href={goHref('cv-wa-review')}><Icon name="whatsapp" />اطلب مراجعة سيرتك</a>
+            <a class="btn btn-on-ink btn-lg" href="#plans">قارن الباقات</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
 </Base>
 
 <style>
-  .cv-intro { max-width: 42rem; }
-  .cv-sample { margin-top: 2.25rem; }
-  .cv-sample header { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .8rem; }
-  .cv-sample h3 { margin: 0; }
-  .cv-sample .tag { background: var(--warn-soft); color: #7a5200; }
-  .cv-pair { display: grid; gap: 1rem; }
+  .cv-ladder { background: #fff; border: 1px solid var(--n-200); border-radius: var(--r-xl); box-shadow: var(--sh-md); padding: var(--sp-6); }
+  .cv-ladder-h { margin: 0 0 var(--sp-3); font-weight: 700; color: var(--g-800); }
+  .cv-ladder ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+  .cv-ladder a { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--n-200); text-decoration: none; color: var(--n-900); transition: border-color var(--dur), background var(--dur); }
+  .cv-ladder a:hover { border-color: var(--g-300); background: var(--g-50); }
+  .cv-ladder span { display: grid; }
+  .cv-ladder b { font-size: .98rem; }
+  .cv-ladder span small { font-size: var(--fs-xs); color: var(--n-600); }
+  .cv-ladder strong { font-size: 1.4rem; color: var(--gold-700); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cv-ladder strong small { font-size: .75rem; }
+  .cv-ladder li.is-featured a { border-color: var(--gold-500); background: var(--gold-50); box-shadow: 0 0 0 1px var(--gold-500); }
+  .cv-ladder-foot { display: flex; gap: .4rem; align-items: flex-start; margin: var(--sp-4) 0 0; font-size: var(--fs-xs); color: var(--gold-700); line-height: 1.6; }
+  .cv-ladder-foot :global(.ico), .cv-plan-note :global(.ico) { width: 1rem; height: 1rem; flex: none; margin-top: .2rem; }
+
+  .cv-plans { display: grid; gap: var(--sp-4); }
+  @media (min-width: 640px) { .cv-plans { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1040px) { .cv-plans { grid-template-columns: repeat(4, 1fr); } }
+  .cv-plan { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .cv-plan-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); justify-content: space-between; }
+  .cv-plan h3 { margin: 0; font-size: 1.2rem; color: var(--g-800); }
+  .cv-plan-why { margin: 0; color: var(--n-600); font-size: .95rem; line-height: 1.7; }
+  .cv-plan .ds-price { margin: 0; }
+  .cv-plan .ds-price { flex-wrap: wrap; }
+  .cv-plan .ds-price span { flex-basis: 100%; font-size: var(--fs-xs); color: var(--n-600); font-weight: 400; }
+  .cv-plan .ds-checks { flex: 1; margin: 0; }
+  .cv-plan-note { display: flex; gap: .4rem; margin: 0; font-size: .82rem; line-height: 1.6; color: var(--gold-700); }
+  .cv-plan-actions { display: grid; gap: var(--sp-2); margin-top: auto; }
+  .cv-plan.is-featured .ds-price strong { font-size: 2.6rem; }
+
+  .cv-sample { margin-top: var(--sp-8); background: #fff; border: 1px solid var(--n-200); border-radius: var(--r-xl); padding: var(--sp-5); box-shadow: var(--sh-xs); }
+  @media (min-width: 760px) { .cv-sample { padding: var(--sp-8); } }
+  .cv-sample:first-of-type { margin-top: 0; }
+  .cv-sample header { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: var(--sp-4); }
+  .cv-sample h3 { margin: 0; font-size: 1.15rem; color: var(--g-800); }
+  .cv-pair { display: grid; gap: var(--sp-4); }
   @media (min-width: 760px) { .cv-pair { grid-template-columns: 2fr 3fr; } }
-  .cv-sheet { border: 1px solid var(--line); border-radius: var(--radius); padding: 1.25rem 1.4rem; background: #fff; }
-  .cv-sheet h4 { margin: 0 0 .5rem; font-size: 1rem; line-height: 1.5; color: var(--primary); }
+  .cv-sheet { border-radius: var(--r-lg); padding: var(--sp-5); line-height: 1.85; }
+  .cv-sheet h4 { display: flex; align-items: center; gap: .35rem; margin: 0 0 .5rem; font-size: 1rem; }
+  .cv-sheet h4 :global(.ico) { width: 1.1rem; height: 1.1rem; }
   .cv-sheet p { margin: 0 0 .75rem; }
   .cv-sheet ul { margin: 0; padding-inline-start: 1.2rem; }
   .cv-sheet li + li { margin-top: .35rem; }
-  .cv-before { background: transparent; border-style: dashed; border-color: #b9c6c0; color: var(--muted); }
-  .cv-before h4 { color: var(--muted); }
-  .cv-after { border-color: var(--brand); }
-  .cv-why { margin: .8rem 0 0; color: var(--muted); }
-  .cv-why strong { color: var(--ink); }
+  .cv-before { border: 1.5px dashed var(--n-300); color: var(--n-600); background: var(--n-50); }
+  .cv-before h4 { color: var(--n-600); }
+  .cv-after { border: 1.5px solid var(--g-500); background: linear-gradient(180deg, var(--g-50), #fff); color: var(--n-900); }
+  .cv-after h4 { color: var(--g-700); }
+  .cv-why { margin: var(--sp-4) 0 0; color: var(--n-600); line-height: 1.8; }
+  .cv-why strong { color: var(--n-900); }
 </style>

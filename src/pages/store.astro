@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { SITE, paymentLink } from '../config';
 import { products } from '../data/products';
 import { goHref } from '../go';
+import Icon from '../components/Icon.astro';
 
 const ready = Boolean(SITE.whatsapp);
 const anyPayment = products.some((p) => paymentLink(p.key));
@@ -83,16 +84,22 @@ const jsonLd = [
 const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? goHref(`${key}-wa`) : '');
 ---
 <Base title="متجر فرصتي: ملف توظيفك من السيرة إلى المخالصة" description="كتاب حقوقك في نظام العمل، وبنك 90 سؤالاً للمقابلات، ودليل التفاوض على الراتب، و15 خطاباً جاهزاً، وقالب سيرة ATS. ملفات عملية بالعربي من 29 ريالاً." image="/products/tpl-rights.png" imageAlt="كتاب حقوقك في نظام العمل من فرصتي" jsonLd={jsonLd}>
-  <section class="st-hero">
-    <div class="wrap st-hero-grid">
+  <section class="pg-hero st-hero">
+    <div class="wrap pg-hero-grid">
       <div>
+        <ol class="pg-crumbs" aria-label="مسار الصفحة"><li><a href="/">الرئيسية</a></li><li aria-current="page">المتجر</li></ol>
+        <p class="ds-kicker">متجر فرصتي</p>
         <h1>ملف توظيفك كاملاً،<br />من السيرة إلى المخالصة</h1>
         <p class="st-lead">أدلة وقوالب عملية بالعربي للموظف في السعودية: تكتب بها سيرتك، وتستعد لمقابلتك، وتفاوض على راتبك، وتعرف حقوقك في نظام العمل.</p>
-        <div class="st-actions">
-          <a class="st-btn" href="#pricing">تصفّح المنتجات</a>
-          {ready && <a class="st-btn st-btn-line" href={goHref('store-ask')}>اسأل أيها يناسبك</a>}
+        <div class="pg-actions">
+          <a class="btn btn-primary btn-lg" href="#pricing">تصفّح المنتجات</a>
+          {ready && <a class="btn btn-outline btn-lg" href={goHref('store-ask')}><Icon name="whatsapp" />اسأل أيها يناسبك</a>}
         </div>
-        <p class="st-note">الأسعار من 29 ريالاً. التسليم عبر واتساب أو البريد خلال 24 ساعة.</p>
+        <ul class="pg-facts">
+          <li><Icon name="wallet" />الأسعار من 29 ريالاً</li>
+          <li><Icon name="clock" />التسليم عبر واتساب أو البريد خلال 24 ساعة</li>
+          <li><Icon name="check" />دفعة واحدة بلا اشتراك</li>
+        </ul>
       </div>
       <div class="st-fan" aria-hidden="true">
         {fan.map((f, i) => (
@@ -166,16 +173,21 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
           <div class="st-prices">
             {g.items.map((p) => (
               <article class={`st-price${p.featured ? ' is-featured' : ''}`} id={p.key} data-reveal>
+                <div class="st-cover">
+                  <img src={`/products/sm/${p.key}.webp`} alt="" width="440" height="440" loading="lazy" decoding="async" />
+                </div>
                 <div class="st-price-body">
-                  {p.featured && <span class="tag st-tag">الأوفر</span>}
+                  <div class="st-badges">
+                    <span class="badge is-line">{p.format}</span>
+                    {p.featured && <span class="badge is-gold">الأوفر</span>}
+                  </div>
                   <h4>{p.name}</h4>
-                  <p class="st-format">{p.format}</p>
                   <p class="st-amount"><strong>{p.price}</strong> ريال</p>
                   <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
                   {buy(p.key)
-                    ? <a class="st-btn" href={buy(p.key)}>{paymentLink(p.key) ? `ادفع الآن (${p.price} ريال)` : 'اطلب عبر واتساب'}</a>
-                    : <span class="st-btn st-btn-off" aria-disabled="true">قريباً</span>}
-                  {paymentLink(p.key) && ready && <a class="st-btn st-btn-line st-btn-ask" href={goHref(`${p.key}-ask`)}>اسأل قبل الشراء</a>}
+                    ? <a class={`btn btn-block ${p.featured ? 'btn-gold' : 'btn-primary'}`} href={buy(p.key)}>{paymentLink(p.key) ? `ادفع الآن (${p.price} ريال)` : <><Icon name="whatsapp" />اطلب عبر واتساب</>}</a>
+                    : <span class="btn btn-block btn-outline" aria-disabled="true">قريباً</span>}
+                  {paymentLink(p.key) && ready && <a class="btn btn-block btn-outline st-btn-ask" href={goHref(`${p.key}-ask`)}>اسأل قبل الشراء</a>}
                 </div>
               </article>
             ))}
@@ -189,7 +201,7 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
   <section id="faq" class="st-sec">
     <div class="wrap narrow">
       <h2 class="st-h2">أسئلة شائعة</h2>
-      <div class="st-faq">
+      <div class="ds-faq st-faq">
         {faq.map((f) => (
           <details>
             <summary>{f.q}</summary>
@@ -201,31 +213,22 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
     </div>
   </section>
 
-  <section class="st-cta">
+  <section class="ds-section st-cta-wrap">
     <div class="wrap">
-      <h2>لا تعرف من أين تبدأ؟</h2>
-      <p>اكتب لنا وضعك في رسالة واحدة، ونقترح عليك الملف المناسب.</p>
-      {ready && <a class="st-btn st-btn-light" href={goHref('store-ask')}>راسلنا على واتساب</a>}
+      <div class="ds-cta">
+        <h2>لا تعرف من أين تبدأ؟</h2>
+        <p>اكتب لنا وضعك في رسالة واحدة، ونقترح عليك الملف المناسب.</p>
+        {ready && <div class="pg-actions"><a class="btn btn-gold btn-lg" href={goHref('store-ask')}><Icon name="whatsapp" />راسلنا على واتساب</a><a class="btn btn-on-ink btn-lg" href="/cv">أو اطلب كتابة سيرتك</a></div>}
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .st-hero { background: #fbfcf9; overflow: hidden; }
-  .st-hero-grid { display: grid; gap: 2.5rem; align-items: center; padding-block: 2.5rem 4rem; }
-  @media (min-width: 860px) { .st-hero-grid { grid-template-columns: 1.05fr 1fr; padding-block: 4rem 6rem; } }
-  .st-hero h1 { font-size: clamp(2.2rem, 5.4vw, 3.6rem); line-height: 1.15; letter-spacing: -.01em; color: var(--primary); margin: 0; }
-  .st-lead { margin-top: 1.2rem; max-width: 34rem; font-size: 1.15rem; line-height: 1.85; color: var(--muted); }
-  .st-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
-  .st-note { margin-top: 1.2rem; font-size: .92rem; color: var(--muted); }
-
-  .st-btn { display: inline-block; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 700; padding: .85rem 1.7rem; text-decoration: none; text-align: center; border: 2px solid var(--primary); }
-  .st-btn:hover { background: var(--primary-2); border-color: var(--primary-2); }
-  .st-btn-line { background: transparent; color: var(--primary); }
-  .st-btn-line:hover { background: var(--brand-soft); border-color: var(--primary); }
-  .st-btn-light { background: #fff; color: var(--primary); border-color: #fff; }
-  .st-btn-light:hover { background: var(--brand-soft); border-color: var(--brand-soft); }
-  .st-btn-off { background: var(--line); border-color: var(--line); color: var(--muted); }
+  .st-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); }
+  .st-lead { margin-top: var(--sp-4); max-width: 34rem; font-size: 1.1rem; line-height: 1.9; color: var(--n-600); }
+  .st-hero h1 br { display: none; }
+  @media (min-width: 640px) { .st-hero h1 br { display: inline; } }
 
   .st-fan { position: relative; height: 270px; width: 100%; max-width: 460px; margin-inline: auto; }
   @media (min-width: 640px) { .st-fan { height: 320px; } }
@@ -238,16 +241,16 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
 
   .st-sec { padding-block: 4rem; }
   @media (min-width: 860px) { .st-sec { padding-block: 6rem; } }
-  .st-mint { background: #eef6f1; }
-  .st-h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.25; color: var(--primary); margin: 0; max-width: 42rem; }
+  .st-mint { background: var(--g-50); }
+  .st-h2 { font-size: var(--fs-h2); line-height: 1.3; color: var(--g-800); margin: 0; max-width: 42rem; }
   .st-sub { margin-top: .9rem; max-width: 36rem; font-size: 1.08rem; line-height: 1.85; color: var(--muted); }
 
   .st-bento { display: grid; gap: 1.2rem; margin-top: 2.5rem; }
   @media (min-width: 860px) { .st-bento { grid-template-columns: 3fr 2fr; grid-template-rows: 1fr 1fr; } .st-card-ink { grid-row: span 2; } }
-  .st-card { border: 1px solid #c9e2d4; background: #fbfcf9; border-radius: 24px; padding: 1.75rem; }
+  .st-card { border: 1px solid var(--n-200); background: #fff; border-radius: var(--r-xl); padding: 1.75rem; box-shadow: var(--sh-xs); }
   .st-card h3 { margin: 0; font-size: 1.25rem; color: var(--primary); }
   .st-card p { margin: .75rem 0 0; line-height: 1.8; color: var(--muted); }
-  .st-card-ink { background: var(--primary); border-color: var(--primary); display: flex; flex-direction: column; }
+  .st-card-ink { background: var(--g-900); border-color: var(--g-900); display: flex; flex-direction: column; }
   .st-card-ink h3 { color: #fff; font-size: 1.5rem; }
   .st-card-ink p { color: rgba(255,255,255,.8); max-width: 28rem; }
   .st-calc { margin: 2rem 0 0; border-radius: 18px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); padding: 1.25rem; color: #fff; }
@@ -267,32 +270,33 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
   .st-facts li { font-size: 1.05rem; color: var(--ink); }
   .st-facts strong { display: inline-block; min-width: 2.6rem; font-size: 1.6rem; color: var(--primary); font-variant-numeric: tabular-nums; }
   .st-articles { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--primary); }
-  .st-articles li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 1rem .25rem; border-bottom: 1px solid #c9e2d4; font-size: 1.05rem; }
+  .st-articles li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 1rem .25rem; border-bottom: 1px solid var(--n-200); font-size: 1.05rem; }
   .st-articles span { font-weight: 700; color: var(--primary); }
 
   .st-groups { margin-top: 1.8rem; }
-  .st-groups .tag { background: #fff; color: var(--primary); border: 1px solid #c9e2d4; }
-  .st-group { margin: 2.5rem 0 0; font-size: 1.4rem; }
-  .st-prices { display: grid; gap: 1.2rem; margin-top: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-  .st-price { background: #fbfcf9; border: 1px solid #c9e2d4; border-top: 5px solid var(--primary); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
-  .st-price.is-featured { border: 2px solid #b8862b; border-top-width: 5px; }
+  .st-groups { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .st-groups .tag { background: #fff; color: var(--g-800); border: 1px solid var(--n-200); padding: .45rem 1rem; font-size: .9rem; text-decoration: none; }
+  .st-groups .tag:hover { border-color: var(--g-300); background: var(--g-100); }
+  .st-group { margin: 2.5rem 0 0; font-size: 1.35rem; color: var(--g-800); scroll-margin-top: 6rem; }
+  .st-prices { display: grid; gap: 1.2rem; margin-top: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .st-price { background: #fff; border: 1px solid var(--n-200); border-radius: var(--r-xl); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--sh-xs); scroll-margin-top: 6rem; transition: box-shadow var(--dur), border-color var(--dur); }
+  .st-price:hover { box-shadow: var(--sh-md); border-color: var(--g-300); }
+  .st-cover { display: block; background: linear-gradient(180deg, var(--g-50), var(--g-100)); padding: var(--sp-5) var(--sp-5) 0; }
+  .st-cover img { display: block; width: min(100%, 170px); height: auto; margin-inline: auto; border-radius: var(--r-md) var(--r-md) 0 0; box-shadow: var(--sh-md); }
+  .st-badges { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+  .st-price.is-featured { border-color: var(--gold-500); box-shadow: 0 0 0 1px var(--gold-500), var(--sh-sm); }
+  .st-price.is-featured .st-cover { background: linear-gradient(180deg, var(--gold-50), #f3e6c4); }
   .st-price-body { padding: 1.4rem; display: flex; flex-direction: column; flex: 1; }
   .st-price:target { outline: 3px solid var(--brand); outline-offset: 3px; }
-  .st-tag { align-self: flex-start; margin-bottom: .5rem; }
-  .st-price h4 { line-height: 1.5; margin: 0; font-size: 1.15rem; color: var(--primary); }
+  .st-price h4 { line-height: 1.5; margin: 0; font-size: 1.15rem; color: var(--g-800); }
   .st-format { margin: .3rem 0 0; font-size: .9rem; color: var(--muted); }
   .st-amount { margin: .8rem 0 0; color: #8a6420; }
   .st-amount strong { font-size: 2rem; color: #8a6420; font-variant-numeric: tabular-nums; }
   .st-price ul { margin: .8rem 0 1.2rem; padding-inline-start: 1.1rem; flex: 1; color: var(--ink); line-height: 1.75; font-size: .97rem; }
-  .st-price .st-btn { margin-top: auto; }
+  .st-price .btn { margin-top: auto; }
   .st-price .st-btn-ask { margin-top: .6rem; }
+  .st-note { margin-top: 1.2rem; font-size: .92rem; color: var(--n-600); }
 
-  .st-faq details { border-bottom: 1px solid var(--line); padding-block: 1rem; }
-  .st-faq summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; color: var(--ink); }
-  .st-faq p { margin: .7rem 0 0; line-height: 1.85; color: var(--muted); }
   .st-faq { margin-top: 1.5rem; }
 
-  .st-cta { background: var(--primary); color: #fff; padding-block: 4rem; text-align: center; }
-  .st-cta h2 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.3rem); color: #fff; }
-  .st-cta p { margin: .8rem auto 1.6rem; max-width: 30rem; color: rgba(255,255,255,.82); line-height: 1.8; }
 </style>
