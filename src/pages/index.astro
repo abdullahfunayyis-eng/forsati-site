@@ -15,6 +15,7 @@ const plan = (k: string) => plans.find((p) => p.key === k)!;
 const prod = (k: string) => products.find((p) => p.key === k)!;
 const review = plan('review');
 const basic = plan('basic');
+const pro = plan('pro');
 const minProduct = Math.min(...products.map((p) => p.price));
 const maxProduct = Math.max(...products.map((p) => p.price));
 const storeOrder = ['tpl-rights', 'tpl-bank', 'tpl-cv', 'tpl-salary', 'tpl-letters', 'tpl-guide', 'tpl-bundle'];
@@ -25,7 +26,7 @@ const buyHref = (k: string) => (paymentLink(k) ? goHref(`${k}-pay`) : ready ? go
 
 const services = [
   { icon: 'cv', title: 'كتابة السيرة الذاتية', text: 'نكتب سيرتك بالعربية أو الإنجليزية بصياغة تُبرز إنجازاتك، ومتوافقة مع أنظمة الفرز الآلي.', price: basic.price, from: true, href: '/cv', cta: 'اكتشف الخدمة' },
-  { icon: 'scan', title: 'مراجعة السيرة وتوافق ATS', text: 'تقرير مكتوب على سيرتك الحالية يوضح نقاط القوة والضعف، ويقترح تحسين صياغتها وتوافقها مع أنظمة الفرز.', price: review.price, href: '/cv#plans', cta: 'اطلب المراجعة', featured: true },
+  { icon: 'scan', title: 'مراجعة السيرة وتوافق ATS', text: 'تقرير مكتوب على سيرتك الحالية يوضح نقاط القوة والضعف، ويقترح تحسين صياغتها وتوافقها مع أنظمة الفرز.', note: 'تساعد على تحسين التوافق، ولا تضمن اجتياز أنظمة الفرز.', price: review.price, href: '/cv#plans', cta: 'اطلب المراجعة', featured: true },
   { icon: 'chat', title: 'الاستعداد للمقابلة', text: `بنك ${90} سؤالاً في 8 قطاعات مع ما يقيسه كل سؤال، ودليل للمقابلة الشخصية بنماذج إجابات.`, price: prod('tpl-guide').price, from: true, href: '/store#tpl-bank', cta: 'اكتشف الأدلة' },
   { icon: 'mail', title: 'الخطابات التعريفية', text: '15 خطاباً جاهزاً بالعربي والإنجليزي من خطاب التقديم حتى الاستقالة، أو خطاب مكتوب لك ضمن الباقة الاحترافية.', price: prod('tpl-letters').price, href: '/store#tpl-letters', cta: 'اكتشف الحزمة' },
   { icon: 'calc', title: 'الأدوات المهنية', text: 'احسب مكافأة نهاية الخدمة، وراتبك الصافي بعد التأمينات، ورصيد إجازتك وقيمته بالريال.', free: true, href: '/tools', cta: 'جرّب الأدوات' },
@@ -55,10 +56,15 @@ const jsonLd = [
       <div class="hp-hero-copy">
         <a class="hp-pill" href="/cv#plans"><span class="ico-box is-gold hp-pill-ico"><Icon name="scan" /></span>مراجعة سيرتك وتوافقها مع ATS بـ {review.price} ريالاً<Icon name="arrow" /></a>
         <h1 class="ds-display">مستقبلك المهني<br /><span>يبدأ من فرصتي</span></h1>
-        <p class="ds-lead">كل ما تحتاجه للوصول إلى فرصتك القادمة في مكان واحد. أنشئ سيرة ذاتية احترافية، واستعد لمقابلتك بثقة، واعرف حقوقك بالأرقام قبل أي قرار.</p>
+        <p class="ds-lead">كل ما تحتاجه للوصول إلى فرصتك القادمة في مكان واحد. سيرة ذاتية تُبرز إنجازاتك بالأرقام، واستعداد واثق لمقابلتك، وحقوقك محسوبة قبل أي قرار.</p>
         <div class="hp-actions">
           <a class="btn btn-primary btn-lg" href="/cv">ابدأ رحلتك المهنية<Icon name="arrow" /></a>
           <a class="btn btn-outline btn-lg" href="/tools">اكتشف الأدوات المجانية</a>
+        </div>
+        <div class="hp-offer">
+          <a href="/cv#plans"><span>مراجعة سيرتك</span><b>{review.price} <small>ريالاً</small></b><em>{review.days}</em></a>
+          <a href="/cv#plans" class="is-pro"><span>سيرة احترافية عربي وإنجليزي</span><b>{pro.price} <small>ريالاً</small></b><em>مع خطاب تقديم</em></a>
+          <a href="/store"><span>ملفات جاهزة</span><b><small>من</small> {minProduct} <small>ريالاً</small></b><em>تصلك خلال 24 ساعة</em></a>
         </div>
         <ul class="hp-trust" aria-label="ما تحصل عليه">
           <li><Icon name="check" />{articles.length} دليلاً مجانياً</li>
@@ -114,6 +120,7 @@ const jsonLd = [
             </div>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
+            {'note' in s && <p class="hp-ats-note"><Icon name="shield" />{s.note}</p>}
             <div class="ds-card-foot">
               {'price' in s ? <p class="ds-price">{'from' in s && s.from && <small style="margin:0">من</small>}<strong>{s.price}</strong><span>ريال</span></p> : <span></span>}
               <span class="ds-link">{s.cta}<Icon name="arrow" /></span>
@@ -149,11 +156,14 @@ const jsonLd = [
               {p.featured && <span class="badge is-gold">الأنسب لأغلب المتقدمين</span>}
               {p.key === 'review' && <span class="badge">الأسرع</span>}
             </div>
+            {p.featured && <p class="hp-plan-why">الخيار المميز: سيرتك بلغتين مع خطاب تقديم جاهز للإرسال.</p>}
             <p class="ds-price"><strong>{p.price}</strong><span>ريال</span><small>{p.days}</small></p>
             <ul class="ds-checks">{p.items.map((i) => <li>{i}</li>)}</ul>
+            {p.key === 'review' && <p class="hp-plan-note">تساعد المراجعة على تحسين التوافق مع أنظمة ATS، ولا تضمن اجتيازها.</p>}
             <a class={`btn btn-block ${p.featured ? 'btn-gold' : 'btn-light'}`} href={planHref(p.key)}>{ready && !paymentLink(p.key) && <Icon name="whatsapp" />}{planLabel(p.key)}</a>
           </div>
         ))}
+        <p class="hp-plans-foot">الأسعار بالريال السعودي، وتشمل كل باقة التسليم بصيغتي PDF وWord. <a href="/cv">قارن الباقات بالتفصيل</a></p>
       </div>
     </div>
   </section>
@@ -237,7 +247,7 @@ const jsonLd = [
               <h3><a href={`/store#${p.key}`}>{p.name}</a></h3>
               <div class="hp-prod-foot">
                 <p class="ds-price"><strong>{p.price}</strong><span>ريال</span></p>
-                <a class="btn btn-primary btn-sm" href={buyHref(p.key)} aria-label={`اطلب ${p.name}`}>{paymentLink(p.key) ? 'اشترِ الآن' : 'اطلب'}</a>
+                <a class="btn btn-primary btn-sm" href={buyHref(p.key)} aria-label={`اطلب ${p.name}`}>{ready && !paymentLink(p.key) && <Icon name="whatsapp" />}{paymentLink(p.key) ? 'اشترِ الآن' : 'اطلب الآن'}</a>
               </div>
             </div>
           </li>
@@ -355,6 +365,15 @@ const jsonLd = [
   .hp-hero h1 span { color: var(--g-600); }
   .hp-hero .ds-lead { max-width: 34rem; }
   .hp-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-8); }
+  .hp-offer { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); margin-top: var(--sp-6); max-width: 34rem; }
+  .hp-offer a { display: grid; gap: 2px; padding: .7rem .8rem; border-radius: var(--r-md); background: #fff; border: 1px solid var(--n-200); text-decoration: none; color: var(--n-600); box-shadow: var(--sh-xs); transition: border-color var(--dur), box-shadow var(--dur); }
+  .hp-offer a:hover { border-color: var(--g-300); box-shadow: var(--sh-sm); color: var(--n-600); }
+  .hp-offer span { font-size: .78rem; font-weight: 600; line-height: 1.4; color: var(--g-800); }
+  .hp-offer b { font-size: 1.45rem; line-height: 1.2; color: var(--gold-700); font-variant-numeric: tabular-nums; }
+  .hp-offer small { font-size: .72rem; font-weight: 600; }
+  .hp-offer em { font-style: normal; font-size: .72rem; line-height: 1.4; }
+  .hp-offer a.is-pro { border-color: var(--gold-500); background: linear-gradient(180deg, var(--gold-50), #fff); box-shadow: 0 0 0 1px var(--gold-500); }
+  @media (max-width: 380px) { .hp-offer { grid-template-columns: 1fr; } .hp-offer a { grid-template-columns: 1fr auto; align-items: center; } .hp-offer em { grid-column: 1; } .hp-offer b { grid-row: 1 / span 2; grid-column: 2; } }
   .hp-trust { list-style: none; padding: 0; margin: var(--sp-6) 0 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); color: var(--n-600); font-size: var(--fs-sm); }
   .hp-trust li { display: inline-flex; align-items: center; gap: .35rem; }
   .hp-trust :global(.ico) { width: 1rem; height: 1rem; color: var(--g-500); }
@@ -448,6 +467,14 @@ const jsonLd = [
   .hp-plan.is-featured .ds-checks { color: var(--n-900); }
   .hp-plan.is-featured .ds-checks li::before { background-color: var(--g-100); }
   .hp-plan.is-review { border-color: rgba(233,196,106,.5); }
+  .hp-plan.is-featured { order: -1; }
+  .hp-plan.is-featured .ds-price strong { font-size: 2.6rem; }
+  .hp-plan-why { margin: 0; color: var(--n-600); font-size: .95rem; line-height: 1.7; }
+  .hp-plan-note { margin: 0; font-size: .82rem; line-height: 1.6; color: rgba(255,255,255,.62); }
+  .hp-plans-foot { grid-column: 1 / -1; margin: 0; font-size: var(--fs-sm); color: rgba(255,255,255,.65); }
+  .hp-plans-foot a { color: var(--g-300); }
+  .hp-ats-note { display: flex; gap: .4rem; align-items: flex-start; font-size: .85rem !important; line-height: 1.6 !important; color: var(--gold-700) !important; }
+  .hp-ats-note :global(.ico) { width: 1rem; height: 1rem; margin-top: .2rem; flex: none; }
 
   /* ---------- الأدوات ---------- */
   .hp-head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sp-5); }
@@ -541,5 +568,14 @@ const jsonLd = [
 
   .hp-final { margin-top: var(--sp-8); }
   .nowrap { white-space: nowrap; }
+  /* على الجوال في هذه الصفحة: زر واتساب العائم يظهر بعد بدء التمرير حتى لا يغطي الأسعار في أول شاشة.
+     المتصفحات التي لا تدعم الحركة المرتبطة بالتمرير تعرضه كالمعتاد. */
+  @media (max-width: 640px) {
+    @supports (animation-timeline: scroll()) {
+      :global(.wa-float) { animation: hp-wa linear both; }
+      :root :global(.wa-float) { animation-timeline: scroll(); animation-range: 0 360px; }
+    }
+  }
+  @keyframes hp-wa { 0%, 60% { opacity: 0; visibility: hidden; translate: 0 12px; } 100% { opacity: 1; visibility: visible; translate: 0 0; } }
   :global(.site-footer) { margin-top: 0; }
 </style>

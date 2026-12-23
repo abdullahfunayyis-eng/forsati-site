@@ -10,7 +10,10 @@ export type GoTarget = { slug: string; url: string; label: string };
 export const goTargets = (): GoTarget[] => {
   const list: GoTarget[] = [];
   for (const p of plans) {
-    list.push({ slug: `cv-wa-${p.key}`, label: 'واتساب', url: whatsappLink(`مرحباً، أرغب في طلب باقة "${p.name}" لكتابة السيرة الذاتية.`) });
+    const msg = p.key === 'review'
+      ? 'مرحباً، أرغب في طلب مراجعة سيرتي الذاتية ومعرفة تفاصيل الخدمة.'
+      : `مرحباً، أرغب في طلب باقة "${p.name}" لكتابة السيرة الذاتية.`;
+    list.push({ slug: `cv-wa-${p.key}`, label: 'واتساب', url: whatsappLink(msg) });
     if (paymentLink(p.key)) list.push({ slug: `cv-ask-${p.key}`, label: 'واتساب', url: whatsappLink(`مرحباً، لدي سؤال عن باقة "${p.name}" لكتابة السيرة الذاتية.`) });
     list.push({ slug: `cv-pay-${p.key}`, label: 'صفحة الدفع', url: paymentLink(p.key) });
   }
