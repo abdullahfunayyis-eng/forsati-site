@@ -81,29 +81,47 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
             ))}
           </ul>
         </nav>
+        <a class="btn btn-primary btn-sm header-cta" href="/cv">اطلب سيرتك الذاتية</a>
       </div>
     </header>
     <main id="main">
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap footer-grid">
-        <div>
+      <div class="wrap footer-cols">
+        <div class="footer-brand">
           <p class="logo"><span class="logo-mark" aria-hidden="true">↗</span><span>فرصتي</span></p>
-          <p class="muted">دليلك العملي للتوظيف في السعودية.</p>
+          <p class="muted">دليلك العملي للتوظيف في السعودية: أدلة مجانية، وحاسبات لحقوقك، وخدمة سيرة ذاتية احترافية.</p>
+          {SITE.whatsapp && <a class="btn btn-outline btn-sm" href={goHref('contact-wa')}>راسلنا على واتساب</a>}
         </div>
-        <ul class="footer-links">
-          <li><a href="/guide">الدليل</a></li>
-          <li><a href="/tools">الأدوات</a></li>
-          <li><a href="/cv">خدمة السيرة الذاتية</a></li>
-          <li><a href="/store">المتجر: القوالب والأدلة</a></li>
-          <li><a href="/employers">لأصحاب العمل</a></li>
-          <li><a href="/about">من نحن</a></li>
-          <li><a href="/contact">تواصل معنا</a></li>
-          <li><a href="/privacy">سياسة الخصوصية</a></li>
-          <li><a href="/terms">الشروط والأحكام</a></li>
-          <li><a href="/refund">الاسترجاع والإلغاء</a></li>
-        </ul>
+        <nav aria-label="الخدمات">
+          <p class="footer-h">الخدمات</p>
+          <ul class="footer-links">
+            <li><a href="/cv">خدمة السيرة الذاتية</a></li>
+            <li><a href="/cv#plans">مراجعة السيرة وتوافق ATS</a></li>
+            <li><a href="/store">المتجر: القوالب والأدلة</a></li>
+            <li><a href="/employers">لأصحاب العمل</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="الأدوات والدليل">
+          <p class="footer-h">الأدوات والدليل</p>
+          <ul class="footer-links">
+            <li><a href="/tools/end-of-service">حاسبة نهاية الخدمة</a></li>
+            <li><a href="/tools/net-salary">حاسبة الراتب الصافي</a></li>
+            <li><a href="/tools/annual-leave">حاسبة الإجازة السنوية</a></li>
+            <li><a href="/guide">دليل التوظيف</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="عن فرصتي">
+          <p class="footer-h">عن فرصتي</p>
+          <ul class="footer-links">
+            <li><a href="/about">من نحن</a></li>
+            <li><a href="/contact">تواصل معنا</a></li>
+            <li><a href="/privacy">سياسة الخصوصية</a></li>
+            <li><a href="/terms">الشروط والأحكام</a></li>
+            <li><a href="/refund">الاسترجاع والإلغاء</a></li>
+          </ul>
+        </nav>
       </div>
       {legal.registrationNumber && (
         <p class="wrap muted small">
@@ -111,7 +129,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           {legal.vatNumber && <> — الرقم الضريبي: {legal.vatNumber}</>}
         </p>
       )}
-      <p class="wrap muted small">© {new Date().getFullYear()} فرصتي FORSSATI — forsatijobs.com</p>
+      <p class="wrap muted small footer-copy">© {new Date().getFullYear()} فرصتي FORSSATI — forsatijobs.com</p>
     </footer>
     {showWa && (
       <a class="wa-float" href={goHref('float-wa')} aria-label="تواصل معنا عبر واتساب">

@@ -1,117 +1,545 @@
 ---
+// الصفحة الرئيسية. كل الأسعار والأعداد تُقرأ من بيانات الموقع نفسها (cvPlans وproducts ومقالات الدليل)
+// حتى لا تختلف عن صفحات الخدمة والمتجر. الأمثلة الرقمية محسوبة بالقواعد نفسها المستخدمة في الحاسبات.
 import Base from '../layouts/Base.astro';
-import CvCta from '../components/CvCta.astro';
+import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
-import { SITE } from '../config';
+import { SITE, paymentLink } from '../config';
+import { plans } from '../data/cvPlans';
+import { products } from '../data/products';
+import { goHref } from '../go';
 
+const ready = Boolean(SITE.whatsapp);
 const articles = (await getCollection('guide')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+const plan = (k: string) => plans.find((p) => p.key === k)!;
+const prod = (k: string) => products.find((p) => p.key === k)!;
+const review = plan('review');
+const basic = plan('basic');
+const minProduct = Math.min(...products.map((p) => p.price));
+const maxProduct = Math.max(...products.map((p) => p.price));
+const storeOrder = ['tpl-rights', 'tpl-bank', 'tpl-cv', 'tpl-salary', 'tpl-letters', 'tpl-guide', 'tpl-bundle'];
+const shelf = storeOrder.map(prod).filter(Boolean);
+const planHref = (k: string) => (paymentLink(k) ? goHref(`cv-pay-${k}`) : ready ? goHref(`cv-wa-${k}`) : '/cv#plans');
+const planLabel = (k: string) => (paymentLink(k) ? 'ادفع واطلب الآن' : ready ? 'اطلب عبر واتساب' : 'تفاصيل الباقة');
+const buyHref = (k: string) => (paymentLink(k) ? goHref(`${k}-pay`) : ready ? goHref(`${k}-wa`) : `/store#${k}`);
+
+const services = [
+  { icon: 'cv', title: 'كتابة السيرة الذاتية', text: 'نكتب سيرتك بالعربية أو الإنجليزية بصياغة تُبرز إنجازاتك، ومتوافقة مع أنظمة الفرز الآلي.', price: basic.price, from: true, href: '/cv', cta: 'اكتشف الخدمة' },
+  { icon: 'scan', title: 'مراجعة السيرة وتوافق ATS', text: 'تقرير مكتوب على سيرتك الحالية يوضح نقاط القوة والضعف، ويقترح تحسين صياغتها وتوافقها مع أنظمة الفرز.', price: review.price, href: '/cv#plans', cta: 'اطلب المراجعة', featured: true },
+  { icon: 'chat', title: 'الاستعداد للمقابلة', text: `بنك ${90} سؤالاً في 8 قطاعات مع ما يقيسه كل سؤال، ودليل للمقابلة الشخصية بنماذج إجابات.`, price: prod('tpl-guide').price, from: true, href: '/store#tpl-bank', cta: 'اكتشف الأدلة' },
+  { icon: 'mail', title: 'الخطابات التعريفية', text: '15 خطاباً جاهزاً بالعربي والإنجليزي من خطاب التقديم حتى الاستقالة، أو خطاب مكتوب لك ضمن الباقة الاحترافية.', price: prod('tpl-letters').price, href: '/store#tpl-letters', cta: 'اكتشف الحزمة' },
+  { icon: 'calc', title: 'الأدوات المهنية', text: 'احسب مكافأة نهاية الخدمة، وراتبك الصافي بعد التأمينات، ورصيد إجازتك وقيمته بالريال.', free: true, href: '/tools', cta: 'جرّب الأدوات' },
+  { icon: 'book', title: 'دليل التوظيف', text: `${articles.length} دليلاً عملياً عن السيرة والمقابلات والبحث عن عمل وحقوق الموظف في نظام العمل السعودي.`, free: true, href: '/guide', cta: 'تصفّح الدليل' },
+] as const;
+
+const faq = [
+  { q: 'ما الفرق بين مراجعة السيرة وكتابتها؟', a: `في المراجعة (${review.price} ريالاً) نقرأ سيرتك الحالية ونرسل لك تقريراً مكتوباً بالملاحظات والتحسينات، وتعدّلها أنت. وفي باقات الكتابة (من ${basic.price} ريالاً) نكتب لك سيرة جديدة كاملة ونسلّمها بصيغتي PDF وWord.` },
+  { q: 'هل تضمن المراجعة أن تجتاز سيرتي أنظمة ATS؟', a: 'لا يستطيع أحد ضمان ذلك، لأن كل شركة تضبط نظامها بطريقتها. ما نفعله هو إزالة الأسباب الشائعة لرفض السيرة آلياً، مثل الجداول والأعمدة والعناوين غير القياسية، وتقريب صياغتها من متطلبات الوظيفة.' },
+  { q: 'هل الأدوات المجانية تحتاج تسجيلاً؟', a: 'لا. الحاسبات تعمل مباشرة في متصفحك بلا تسجيل، ولا نحفظ الأرقام التي تدخلها. نتائجها تقديرية وفق نظام العمل ونظام التأمينات الاجتماعية.' },
+  { q: 'كيف أطلب خدمة أو منتجاً؟', a: 'اضغط زر الطلب، فتفتح محادثة واتساب برسالة جاهزة فيها اسم الخدمة. نؤكد معك التفاصيل وطريقة الدفع، ثم نبدأ العمل أو نرسل الملفات.' },
+  { q: 'متى أستلم؟', a: `المراجعة ${review.days}، وباقات الكتابة من 3 إلى 5 أيام حسب الباقة. أما ملفات المتجر فتصلك عادةً خلال 24 ساعة من تأكيد الدفع.` },
+  { q: 'هل تنشرون وظائف الشركات؟', a: 'نعم. يرسل صاحب العمل تفاصيل الوظيفة من صفحة أصحاب العمل، ونراجعها ونتواصل معه خلال يومي عمل. ولا ننشر إلا وظائف حقيقية بعد مراجعتها.' },
+];
+
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'Organization', name: 'فرصتي FORSSATI', url: SITE.url, logo: `${SITE.url}/favicon.svg` },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: 'فرصتي', url: SITE.url, inLanguage: 'ar' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
-<Base title="دليل التوظيف في السعودية — فرصتي" description={SITE.description} jsonLd={jsonLd}>
-  <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow">فرص في السعودية. طموح بلا حدود.</p>
-      <h1>دليل التوظيف في السعودية</h1>
-      <p class="lead">كل ما تحتاجه لوظيفتك القادمة في مكان واحد: أدلة عملية لكتابة السيرة الذاتية واجتياز المقابلات، وحاسبات مجانية لحقوقك، وخدمة سيرة ذاتية احترافية.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="/guide">تصفّح الدليل</a>
-        <a class="btn btn-outline" href="/tools/end-of-service">احسب نهاية الخدمة</a>
+<Base title="فرصتي: سيرتك الذاتية ومقابلتك وحقوقك في مكان واحد" description={`مستقبلك المهني يبدأ من فرصتي: كتابة ومراجعة السيرة الذاتية من ${review.price} ريالاً، وحاسبات مجانية لنهاية الخدمة والراتب والإجازة، وأدلة توظيف عملية للسعودية.`} jsonLd={jsonLd}>
+
+  <!-- ١. الواجهة -->
+  <section class="hp-hero">
+    <div class="wrap hp-hero-grid">
+      <div class="hp-hero-copy">
+        <a class="hp-pill" href="/cv#plans"><span class="ico-box is-gold hp-pill-ico"><Icon name="scan" /></span>مراجعة سيرتك وتوافقها مع ATS بـ {review.price} ريالاً<Icon name="arrow" /></a>
+        <h1 class="ds-display">مستقبلك المهني<br /><span>يبدأ من فرصتي</span></h1>
+        <p class="ds-lead">كل ما تحتاجه للوصول إلى فرصتك القادمة في مكان واحد. أنشئ سيرة ذاتية احترافية، واستعد لمقابلتك بثقة، واعرف حقوقك بالأرقام قبل أي قرار.</p>
+        <div class="hp-actions">
+          <a class="btn btn-primary btn-lg" href="/cv">ابدأ رحلتك المهنية<Icon name="arrow" /></a>
+          <a class="btn btn-outline btn-lg" href="/tools">اكتشف الأدوات المجانية</a>
+        </div>
+        <ul class="hp-trust" aria-label="ما تحصل عليه">
+          <li><Icon name="check" />{articles.length} دليلاً مجانياً</li>
+          <li><Icon name="check" />3 حاسبات بلا تسجيل</li>
+          <li><Icon name="check" />طلب مباشر عبر واتساب</li>
+        </ul>
+      </div>
+
+      <div class="hp-visual" aria-hidden="true">
+        <div class="hp-glow"></div>
+        <div class="hp-sheet">
+          <div class="hp-sheet-head"><span class="hp-avatar"></span><div><b></b><i></i></div><span class="badge is-line">مثال توضيحي</span></div>
+          <p class="hp-sheet-h">الملخص المهني</p><i class="hp-l w90"></i><i class="hp-l w75"></i>
+          <p class="hp-sheet-h">الخبرات</p><i class="hp-l w85"></i><i class="hp-l w60"></i><i class="hp-l w80"></i>
+          <p class="hp-sheet-h">المهارات</p>
+          <div class="hp-chips"><span>Excel</span><span>إدارة المشاريع</span><span>English</span></div>
+        </div>
+        <div class="hp-ats">
+          <p class="hp-ats-title"><span class="ico-box"><Icon name="scan" /></span>فحص التوافق مع ATS</p>
+          <ul>
+            <li class="ok"><Icon name="check" />عناوين أقسام قياسية</li>
+            <li class="ok"><Icon name="check" />بلا جداول أو أعمدة</li>
+            <li class="ok"><Icon name="check" />تواريخ بصيغة موحدة</li>
+            <li class="warn"><Icon name="spark" />أضف كلمات من إعلان الوظيفة</li>
+          </ul>
+          <p class="hp-ats-foot">ضمن تقرير المراجعة بـ {review.price} ريالاً</p>
+        </div>
+        <div class="hp-calc">
+          <span class="ico-box is-gold"><Icon name="calc" /></span>
+          <div><p>مكافأة نهاية الخدمة</p><small>استقالة بعد 7 سنوات، أجر 10,000</small></div>
+          <strong>30,000<span>ريال</span></strong>
+        </div>
+        <img class="hp-book" src="/products/sm/tpl-rights.webp" alt="" width="440" height="440" fetchpriority="low" />
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <!-- ٢. الخدمات -->
+  <section class="ds-section" id="services">
     <div class="wrap">
-      <div class="section-head">
-        <h2>أحدث الأدلة</h2>
-        <a href="/guide">كل المقالات ←</a>
+      <div class="ds-head">
+        <p class="ds-kicker">خدمات فرصتي</p>
+        <h2 class="ds-title">من أول سيرة ذاتية حتى توقيع العقد</h2>
+        <p class="ds-lead">خدمات مدفوعة بأسعار واضحة، وأدوات وأدلة مجانية. اختر ما يناسب مرحلتك.</p>
       </div>
-      <div class="grid">
-        {articles.slice(0, 6).map((a) => (
-          <a class="card" href={`/guide/${a.id}`}>
-            <span class="tag">{a.data.category}</span>
-            <h3>{a.data.title}</h3>
-            <p>{a.data.description}</p>
+      <div class="ds-grid is-3">
+        {services.map((s) => (
+          <a class={`ds-card hp-svc${'featured' in s && s.featured ? ' is-featured' : ''}`} href={s.href}>
+            <div class="hp-svc-top">
+              <span class={`ico-box${'featured' in s && s.featured ? ' is-gold' : ''}`}><Icon name={s.icon} /></span>
+              {'featured' in s && s.featured && <span class="badge is-gold"><Icon name="star" />ابدأ من هنا</span>}
+              {'free' in s && s.free && <span class="badge is-free">مجاني</span>}
+            </div>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <div class="ds-card-foot">
+              {'price' in s ? <p class="ds-price">{'from' in s && s.from && <small style="margin:0">من</small>}<strong>{s.price}</strong><span>ريال</span></p> : <span></span>}
+              <span class="ds-link">{s.cta}<Icon name="arrow" /></span>
+            </div>
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="section section-alt">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>أدوات مجانية</h2>
-        <a href="/tools">كل الأدوات ←</a>
+  <!-- ٣. السيرة الذاتية الاحترافية -->
+  <section class="ds-section is-ink hp-cv" id="cv">
+    <div class="wrap hp-cv-grid">
+      <div class="hp-cv-copy">
+        <p class="ds-kicker">خدمة السيرة الذاتية</p>
+        <h2 class="ds-title">لا تدع سيرتك الذاتية تكون عائقاً أمام مستقبلك</h2>
+        <p class="ds-lead">نساعدك في إعداد سيرة ذاتية احترافية بالعربية أو الإنجليزية، تُبرز نقاط قوتك بالأرقام، ومتوافقة مع متطلبات أنظمة الفرز الآلي ATS.</p>
+        <ol class="hp-steps">
+          <li><span>1</span><div><b>أرسل لنا سيرتك أو بياناتك</b>عبر واتساب، مع الوظيفة التي تستهدفها.</div></li>
+          <li><span>2</span><div><b>نكتب أو نراجع</b>خلال المدة المحددة في باقتك.</div></li>
+          <li><span>3</span><div><b>تستلم بصيغتي PDF وWord</b>مع تعديلات مجانية حسب الباقة.</div></li>
+        </ol>
+        <div class="hp-cv-links">
+          <a class="btn btn-on-ink" href="/cv#samples">شاهد نماذج قبل وبعد</a>
+          <a class="ds-link hp-on-ink" href="/refund">سياسة الاسترجاع<Icon name="arrow" /></a>
+        </div>
       </div>
-      <div class="grid">
-        <a class="card" href="/tools/end-of-service">
-          <span class="tag">حاسبة</span>
+      <div class="hp-plans">
+        {plans.map((p) => (
+          <div class={`hp-plan${p.featured ? ' is-featured' : ''}${p.key === 'review' ? ' is-review' : ''}`}>
+            <div class="hp-plan-head">
+              <h3>{p.key === 'review' ? 'مراجعة وتوافق ATS' : p.name}</h3>
+              {p.featured && <span class="badge is-gold">الأنسب لأغلب المتقدمين</span>}
+              {p.key === 'review' && <span class="badge">الأسرع</span>}
+            </div>
+            <p class="ds-price"><strong>{p.price}</strong><span>ريال</span><small>{p.days}</small></p>
+            <ul class="ds-checks">{p.items.map((i) => <li>{i}</li>)}</ul>
+            <a class={`btn btn-block ${p.featured ? 'btn-gold' : 'btn-light'}`} href={planHref(p.key)}>{ready && !paymentLink(p.key) && <Icon name="whatsapp" />}{planLabel(p.key)}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ٤. الأدوات المجانية -->
+  <section class="ds-section is-tint" id="tools">
+    <div class="wrap">
+      <div class="ds-head hp-head-row">
+        <div>
+          <p class="ds-kicker">أدوات مجانية بلا تسجيل</p>
+          <h2 class="ds-title">أدوات مجانية تساعدك على اتخاذ قرارات مهنية أفضل</h2>
+          <p class="ds-lead">قبل الاستقالة، أو مقارنة عرض وظيفي، أو التخطيط لإجازتك: احسبها بنفسك في أقل من دقيقة. احفظ الصفحة وارجع إليها عند كل قرار.</p>
+        </div>
+      </div>
+      <div class="hp-dash">
+        <a class="hp-tool is-main" href="/tools/end-of-service">
+          <div class="hp-tool-top"><span class="ico-box is-ink"><Icon name="calc" /></span><span class="badge is-free">مجاني</span></div>
           <h3>حاسبة مكافأة نهاية الخدمة</h3>
-          <p>احسب مكافأتك التقديرية وفق نظام العمل السعودي، في حالة الاستقالة أو انتهاء العقد.</p>
+          <p>وفق المادتين 84 و85 من نظام العمل، في حالة الاستقالة أو انتهاء العقد.</p>
+          <div class="hp-readout">
+            <p class="hp-readout-label">مثال محسوب</p>
+            <dl>
+              <div><dt>مدة الخدمة</dt><dd>7 سنوات</dd></div>
+              <div><dt>آخر أجر شهري</dt><dd>10,000 ريال</dd></div>
+              <div><dt>سبب الانتهاء</dt><dd>استقالة</dd></div>
+              <div class="is-total"><dt>المكافأة</dt><dd>30,000 ريال</dd></div>
+            </dl>
+          </div>
+          <span class="ds-link">احسب مكافأتك<Icon name="arrow" /></span>
         </a>
-        <a class="card" href="/tools/net-salary">
-          <span class="tag">حاسبة</span>
+        <a class="hp-tool" href="/tools/net-salary">
+          <div class="hp-tool-top"><span class="ico-box"><Icon name="wallet" /></span><span class="badge is-free">مجاني</span></div>
           <h3>حاسبة الراتب الصافي</h3>
-          <p>اعرف راتبك بعد خصم التأمينات الاجتماعية، للسعودي وغير السعودي.</p>
+          <p>راتبك بعد خصم التأمينات الاجتماعية، للسعودي وغير السعودي.</p>
+          <div class="hp-mini"><span>8,100</span><Icon name="arrow" /><strong>7,368.75 ريال</strong></div>
+          <span class="ds-link">احسب راتبك<Icon name="arrow" /></span>
         </a>
-        <a class="card" href="/tools/annual-leave">
-          <span class="tag">حاسبة</span>
+        <a class="hp-tool" href="/tools/annual-leave">
+          <div class="hp-tool-top"><span class="ico-box"><Icon name="calendar" /></span><span class="badge is-free">مجاني</span></div>
           <h3>حاسبة الإجازة السنوية</h3>
-          <p>رصيد إجازتك المتبقي وقيمته بالريال إذا تركت العمل.</p>
+          <p>رصيدك المتبقي وقيمته بالريال إذا تركت العمل (المادتان 109 و111).</p>
+          <div class="hp-mini"><span>21 يوماً سنوياً</span><span class="hp-sep"></span><strong>30 بعد 5 سنوات</strong></div>
+          <span class="ds-link">احسب إجازتك<Icon name="arrow" /></span>
+        </a>
+        <a class="hp-tool is-link" href="/guide/ats-cv-guide">
+          <div class="hp-tool-top"><span class="ico-box"><Icon name="cv" /></span></div>
+          <h3>أدوات السيرة الذاتية</h3>
+          <p>دليل التوافق مع ATS، و<span class="nowrap">أمثلة</span> جاهزة للملخص المهني تختار منها.</p>
+          <span class="ds-link">ابدأ بدليل ATS<Icon name="arrow" /></span>
+        </a>
+        <a class="hp-tool is-link" href="/guide/salary-negotiation-tips">
+          <div class="hp-tool-top"><span class="ico-box"><Icon name="spark" /></span></div>
+          <h3>التطوير المهني</h3>
+          <p>التفاوض على الراتب، وتحسين ملفك في LinkedIn، والإجابة عن «حدثني عن نفسك».</p>
+          <span class="ds-link">اقرأ الأدلة<Icon name="arrow" /></span>
         </a>
       </div>
+      <p class="hp-note">نتائج الحاسبات تقديرية، وتعتمد على تفاصيل عقدك. لا نحفظ أي رقم تُدخله.</p>
     </div>
   </section>
 
-  <section class="section">
+  <!-- ٥. المتجر -->
+  <section class="ds-section" id="store">
     <div class="wrap">
-      <h2>لماذا فرصتي؟</h2>
-      <div class="features">
-        <div class="feature">
-          <h3>محتوى عملي</h3>
-          <p class="muted">أدلة مكتوبة لسوق العمل السعودي، بخطوات واضحة وأمثلة جاهزة للاستخدام.</p>
+      <div class="hp-head-row">
+        <div class="ds-head" style="margin-bottom:0">
+          <p class="ds-kicker">متجر فرصتي</p>
+          <h2 class="ds-title">ملفات جاهزة تستخدمها اليوم</h2>
+          <p class="ds-lead">{products.length} منتجات رقمية من {minProduct} إلى {maxProduct} ريالاً، تدفع مرة واحدة وتصلك خلال 24 ساعة.</p>
         </div>
-        <div class="feature">
-          <h3>مصادر رسمية</h3>
-          <p class="muted">نربط دائماً بالجهة الرسمية، ونذكر تاريخ آخر تحديث لكل مقال.</p>
+        <a class="btn btn-outline" href="/store">كل المنتجات وتفاصيلها</a>
+      </div>
+      <ul class="hp-shelf">
+        {shelf.map((p) => (
+          <li class={`hp-prod${p.featured ? ' is-featured' : ''}`}>
+            <a href={`/store#${p.key}`} class="hp-prod-cover" tabindex="-1" aria-hidden="true">
+              <img src={`/products/sm/${p.key}.webp`} alt="" width="440" height="440" loading="lazy" decoding="async" />
+            </a>
+            <div class="hp-prod-body">
+              <span class="badge is-line">{p.format}</span>
+              <h3><a href={`/store#${p.key}`}>{p.name}</a></h3>
+              <div class="hp-prod-foot">
+                <p class="ds-price"><strong>{p.price}</strong><span>ريال</span></p>
+                <a class="btn btn-primary btn-sm" href={buyHref(p.key)} aria-label={`اطلب ${p.name}`}>{paymentLink(p.key) ? 'اشترِ الآن' : 'اطلب'}</a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ٦. أحدث الأدلة -->
+  <section class="ds-section is-tint" id="guides">
+    <div class="wrap">
+      <div class="hp-head-row">
+        <div class="ds-head" style="margin-bottom:0">
+          <p class="ds-kicker">دليل التوظيف</p>
+          <h2 class="ds-title">أحدث الأدلة</h2>
         </div>
-        <div class="feature">
-          <h3>مساعدة شخصية</h3>
-          <p class="muted">عندما تحتاج أكثر من مقال، نكتب سيرتك الذاتية بأنفسنا.</p>
-        </div>
+        <a class="ds-link" href="/guide">كل المقالات ({articles.length})<Icon name="arrow" /></a>
+      </div>
+      <div class="ds-grid is-3" style="margin-top:var(--sp-8)">
+        {articles.slice(0, 6).map((a) => (
+          <a class="ds-card" href={`/guide/${a.id}`}>
+            <span class="badge" style="align-self:flex-start">{a.data.category}</span>
+            <h3>{a.data.title}</h3>
+            <p class="hp-clamp">{a.data.description}</p>
+            <div class="ds-card-foot"><span></span><span class="ds-link">اقرأ الدليل<Icon name="arrow" /></span></div>
+          </a>
+        ))}
       </div>
     </div>
   </section>
 
+  <!-- ٧. لماذا فرصتي -->
+  <section class="ds-section" id="why">
+    <div class="wrap">
+      <div class="ds-head is-center">
+        <p class="ds-kicker">لماذا فرصتي</p>
+        <h2 class="ds-title">بلا وعود مبالغ فيها، وبكل شيء واضح</h2>
+      </div>
+      <div class="hp-why">
+        <div><span class="ico-box"><Icon name="book" /></span><h3>مبني على المصادر الرسمية</h3><p>كل حق نشرحه معه رقم المادة في نظام العمل، ونربط بالجهة الرسمية ونذكر تاريخ آخر تحديث.</p></div>
+        <div><span class="ico-box"><Icon name="calc" /></span><h3>أدوات مجانية فعلاً</h3><p>الحاسبات والأدلة مجانية بلا تسجيل، وتعمل على جوالك مباشرة.</p></div>
+        <div><span class="ico-box"><Icon name="whatsapp" /></span><h3>شخص حقيقي قبل الدفع</h3><p>تسأل على واتساب وتعرف ما يناسبك قبل أن تدفع، والأسعار معلنة للجميع.</p></div>
+        <div><span class="ico-box"><Icon name="shield" /></span><h3>خصوصيتك محفوظة</h3><p>نستخدم سيرتك لخدمتك فقط، ولا نشاركها مع أي جهة. وسياسة الاسترجاع مكتوبة وواضحة.</p></div>
+      </div>
+      <div class="hp-stats">
+        <div class="ds-stat"><strong>{articles.length}</strong><span>دليلاً مجانياً</span></div>
+        <div class="ds-stat"><strong>3</strong><span>حاسبات مجانية</span></div>
+        <div class="ds-stat"><strong>{plans.length}</strong><span>باقات للسيرة الذاتية</span></div>
+        <div class="ds-stat"><strong>{products.length}</strong><span>منتجات رقمية</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ٨. أصحاب العمل -->
   <section class="wrap">
-    <CvCta />
+    <div class="hp-employers">
+      <div>
+        <span class="ico-box is-ink"><Icon name="briefcase" /></span>
+        <h2>هل تبحث عن الكفاءات المناسبة لشركتك؟</h2>
+        <p>أرسل تفاصيل وظيفتك الشاغرة، ونراجعها ونتواصل معك خلال يومي عمل لنساعدك في الوصول إلى المرشحين المناسبين.</p>
+      </div>
+      <a class="btn btn-light btn-lg" href="/employers">انشر وظيفة شاغرة</a>
+    </div>
   </section>
 
-  <section class="section" style="padding-bottom:0">
-    <div class="wrap">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
-        <div>
-          <h3 style="margin:0 0 .35rem">جهّز نفسك بنفسك</h3>
-          <p class="muted" style="margin:0">قالب سيرة ذاتية متوافق مع أنظمة الفرز الآلي، ودليل للمقابلة الشخصية، من 29 ريالاً.</p>
-        </div>
-        <a class="btn btn-outline" href="/store">تصفّح المتجر</a>
+  <!-- ٩. الأسئلة الشائعة -->
+  <section class="ds-section" id="faq">
+    <div class="wrap hp-faq-grid">
+      <div class="ds-head">
+        <p class="ds-kicker">أسئلة شائعة</p>
+        <h2 class="ds-title">قبل أن تبدأ</h2>
+        <p class="ds-lead">لم تجد إجابتك؟ اسألنا مباشرة.</p>
+        {ready && <a class="btn btn-outline" href={goHref('contact-wa')} style="margin-top:var(--sp-5)"><Icon name="whatsapp" />اسأل على واتساب</a>}
+      </div>
+      <div class="hp-faq">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}<span class="hp-plus" aria-hidden="true"></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
-        <div>
-          <h3 style="margin:0 0 .35rem">لديك وظيفة شاغرة؟</h3>
-          <p class="muted" style="margin:0">أرسل تفاصيلها إلينا، ونراجعها ونتواصل معك خلال يومي عمل.</p>
-        </div>
-        <a class="btn btn-outline" href="/employers">انشر وظيفتك</a>
+  <!-- ١٠. دعوة ختامية -->
+  <section class="ds-section is-ink hp-final">
+    <div class="wrap ds-head is-center" style="margin-bottom:0">
+      <h2 class="ds-title">فرصتك القادمة تبدأ بسيرة ذاتية قوية</h2>
+      <p class="ds-lead">ابدأ بمراجعة سيرتك الحالية بـ {review.price} ريالاً، أو اطلب سيرة جديدة كاملة.</p>
+      <div class="hp-actions" style="justify-content:center">
+        <a class="btn btn-gold btn-lg" href={planHref('review')}>{ready && !paymentLink('review') && <Icon name="whatsapp" />}راجع سيرتك الآن</a>
+        <a class="btn btn-on-ink btn-lg" href="/cv">كل الباقات</a>
       </div>
     </div>
   </section>
 </Base>
+
+<style>
+  /* ---------- الواجهة ---------- */
+  .hp-hero { position: relative; overflow: hidden; background:
+      radial-gradient(60rem 30rem at 85% -10%, rgba(18,163,122,.10), transparent 60%),
+      radial-gradient(40rem 24rem at 0% 100%, rgba(184,134,43,.08), transparent 60%),
+      var(--g-50); }
+  .hp-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(var(--n-200) 1px, transparent 1px), linear-gradient(90deg, var(--n-200) 1px, transparent 1px);
+    background-size: 44px 44px; mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 70%); }
+  .hp-hero-grid { position: relative; display: grid; gap: var(--sp-10); padding-block: var(--sp-10) var(--sp-12); align-items: center; }
+  @media (min-width: 960px) { .hp-hero-grid { grid-template-columns: 1.05fr 1fr; padding-block: var(--sp-16) var(--sp-24); gap: var(--sp-12); } }
+  .hp-pill { display: inline-flex; align-items: center; gap: .55rem; max-width: 100%; padding: .35rem .9rem .35rem .4rem; padding-inline: .4rem .9rem; border-radius: var(--r-full); background: #fff; box-shadow: var(--sh-sm); color: var(--g-800); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; margin-bottom: var(--sp-5); }
+  .hp-pill > :global(.ico) { width: 1rem; height: 1rem; }
+  .hp-pill-ico { width: 28px; height: 28px; border-radius: 50%; }
+  .hp-pill-ico :global(.ico) { width: 15px; height: 15px; }
+  .hp-pill:hover { color: var(--g-700); box-shadow: var(--sh-md); }
+  .hp-hero h1 span { color: var(--g-600); }
+  .hp-hero .ds-lead { max-width: 34rem; }
+  .hp-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-8); }
+  .hp-trust { list-style: none; padding: 0; margin: var(--sp-6) 0 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); color: var(--n-600); font-size: var(--fs-sm); }
+  .hp-trust li { display: inline-flex; align-items: center; gap: .35rem; }
+  .hp-trust :global(.ico) { width: 1rem; height: 1rem; color: var(--g-500); }
+  @media (max-width: 520px) {
+    .hp-actions .btn { width: 100%; }
+    .hp-pill { font-size: .82rem; }
+  }
+
+  /* المعاينة البصرية */
+  .hp-visual { position: relative; width: 100%; max-width: 540px; margin-inline: auto; aspect-ratio: 1 / .92; }
+  .hp-glow { position: absolute; inset: 12% 8%; border-radius: 50%; background: radial-gradient(circle, rgba(18,163,122,.22), transparent 65%); filter: blur(20px); }
+  .hp-sheet { position: absolute; inset-inline-start: 4%; top: 15%; width: 62%; background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-lg); padding: 5% 6%; }
+  .hp-sheet-head { display: flex; align-items: center; gap: .6rem; padding-bottom: .7rem; border-bottom: 1px solid var(--n-200); margin-bottom: .3rem; }
+  .hp-sheet-head > div { flex: 1; display: grid; gap: 6px; }
+  .hp-sheet-head b { display: block; height: 10px; width: 70%; border-radius: 4px; background: var(--g-800); }
+  .hp-sheet-head i { display: block; height: 7px; width: 45%; border-radius: 4px; background: var(--g-300); }
+  .hp-sheet-head .badge { font-size: .62rem; padding: .3rem .5rem; }
+  .hp-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--g-100), var(--g-300)); flex: none; }
+  .hp-sheet-h { margin: .7rem 0 .35rem; font-size: .72rem; font-weight: 700; color: var(--g-700); line-height: 1.2; }
+  .hp-l { display: block; height: 6px; border-radius: 4px; background: var(--n-200); margin-bottom: 6px; }
+  .w90 { width: 90%; } .w85 { width: 85%; } .w80 { width: 80%; } .w75 { width: 75%; } .w60 { width: 60%; }
+  .hp-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .hp-chips span { font-size: .62rem; padding: .15rem .45rem; border-radius: var(--r-full); background: var(--g-100); color: var(--g-700); line-height: 1.5; }
+
+  .hp-ats { position: absolute; inset-inline-end: 0; bottom: 4%; width: 54%; background: #fff; border-radius: var(--r-lg); box-shadow: var(--sh-lg); padding: 4.5% 5%; border: 1px solid var(--n-200); }
+  .hp-ats-title { display: flex; align-items: center; gap: .5rem; margin: 0 0 .5rem; font-weight: 700; font-size: .85rem; color: var(--g-800); line-height: 1.3; }
+  .hp-ats-title .ico-box { width: 30px; height: 30px; border-radius: 8px; }
+  .hp-ats-title .ico-box :global(.ico) { width: 17px; height: 17px; }
+  .hp-ats ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .hp-ats li { display: flex; align-items: center; gap: .4rem; font-size: .74rem; line-height: 1.4; color: var(--n-900); }
+  .hp-ats li :global(.ico) { width: 15px; height: 15px; padding: 2px; border-radius: 50%; }
+  .hp-ats li.ok :global(.ico) { background: var(--g-100); color: var(--g-700); }
+  .hp-ats li.warn :global(.ico) { background: var(--gold-50); color: var(--gold-700); }
+  .hp-ats-foot { margin: .6rem 0 0; padding-top: .5rem; border-top: 1px dashed var(--n-200); font-size: .7rem; color: var(--gold-700); font-weight: 700; line-height: 1.4; }
+
+  .hp-calc { position: absolute; inset-inline-end: 2%; top: 2%; display: flex; align-items: center; gap: .6rem; background: var(--g-900); color: #fff; border-radius: var(--r-md); padding: .65rem .8rem; box-shadow: var(--sh-lg); max-width: 58%; }
+  .hp-calc .ico-box { width: 34px; height: 34px; border-radius: 9px; }
+  .hp-calc .ico-box :global(.ico) { width: 18px; height: 18px; }
+  .hp-calc p { margin: 0; font-size: .74rem; font-weight: 700; line-height: 1.3; }
+  .hp-calc small { display: block; font-size: .62rem; color: rgba(255,255,255,.65); line-height: 1.4; }
+  .hp-calc strong { font-size: 1.05rem; color: var(--gold-300); white-space: nowrap; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .hp-calc strong span { font-size: .62rem; margin-inline-start: 2px; font-weight: 600; }
+  .hp-book { position: absolute; inset-inline-start: 0; bottom: 0; width: 26%; height: auto; border-radius: 10px; box-shadow: var(--sh-md); rotate: -8deg; }
+  @media (max-width: 520px) {
+    .hp-visual { aspect-ratio: 1 / 1; }
+    .hp-sheet { width: 74%; top: 17%; }
+    .hp-ats { width: 68%; bottom: 0; }
+    .hp-calc { max-width: 88%; top: 0; }
+    .hp-book { display: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hp-sheet { animation: hp-float 7s ease-in-out infinite; }
+    .hp-ats { animation: hp-float 7s ease-in-out -2.3s infinite; }
+    .hp-calc { animation: hp-float 7s ease-in-out -4.6s infinite; }
+    .hp-hero-copy > * { animation: rise .6s var(--ease) both; }
+    .hp-hero-copy > :nth-child(2) { animation-delay: .05s; }
+    .hp-hero-copy > :nth-child(3) { animation-delay: .1s; }
+    .hp-hero-copy > :nth-child(n + 4) { animation-delay: .15s; }
+    .hp-book { animation: hp-in .8s var(--ease) .3s both; }
+  }
+  @keyframes hp-float { 50% { translate: 0 -8px; } }
+  @keyframes hp-in { from { opacity: 0; scale: .96; } }
+
+  /* ---------- الخدمات ---------- */
+  .hp-svc-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .hp-svc.is-featured { background: linear-gradient(180deg, var(--gold-50), #fff 45%); }
+
+  /* ---------- السيرة الذاتية ---------- */
+  .hp-cv { background: radial-gradient(50rem 26rem at 100% 0%, rgba(18,163,122,.18), transparent 60%), var(--g-900); }
+  .hp-cv-grid { display: grid; gap: var(--sp-10); }
+  @media (min-width: 1000px) { .hp-cv-grid { grid-template-columns: .85fr 1.15fr; align-items: start; } .hp-cv-copy { position: sticky; top: 6rem; } }
+  .hp-steps { list-style: none; padding: 0; margin: var(--sp-8) 0 0; display: grid; gap: var(--sp-4); }
+  .hp-steps li { display: flex; gap: var(--sp-3); align-items: flex-start; color: rgba(255,255,255,.75); line-height: 1.7; }
+  .hp-steps li > span { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.1); color: var(--g-300); font-weight: 700; }
+  .hp-steps b { display: block; color: #fff; }
+  .hp-cv-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); margin-top: var(--sp-8); }
+  .hp-on-ink { color: var(--g-300); }
+  .hp-on-ink:hover { color: #fff; }
+  .hp-plans { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .hp-plan { display: flex; flex-direction: column; gap: var(--sp-3); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: var(--r-lg); padding: var(--sp-6); }
+  .hp-plan h3 { margin: 0; color: #fff; font-size: 1.15rem; }
+  .hp-plan-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+  .hp-plan .ds-price { color: var(--gold-300); }
+  .hp-plan .ds-price small { color: rgba(255,255,255,.6); }
+  .hp-plan .ds-checks { color: rgba(255,255,255,.85); font-size: .95rem; flex: 1; }
+  .hp-plan .ds-checks li::before { background-color: rgba(143,212,185,.9); }
+  .hp-plan.is-featured { background: #fff; border-color: var(--gold-500); box-shadow: 0 0 0 1px var(--gold-500), var(--sh-lg); }
+  .hp-plan.is-featured h3 { color: var(--g-800); }
+  .hp-plan.is-featured .ds-price { color: var(--gold-700); }
+  .hp-plan.is-featured .ds-price small { color: var(--n-600); }
+  .hp-plan.is-featured .ds-checks { color: var(--n-900); }
+  .hp-plan.is-featured .ds-checks li::before { background-color: var(--g-100); }
+  .hp-plan.is-review { border-color: rgba(233,196,106,.5); }
+
+  /* ---------- الأدوات ---------- */
+  .hp-head-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sp-5); }
+  .hp-dash { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .hp-dash { grid-template-columns: 1fr 1fr; } .hp-tool.is-main { grid-column: 1 / -1; } }
+  @media (min-width: 1000px) { .hp-dash { grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: auto auto; } .hp-tool.is-main { grid-column: auto; grid-row: span 2; } }
+  .hp-tool { display: flex; flex-direction: column; gap: var(--sp-3); background: #fff; border: 1px solid var(--n-200); border-radius: var(--r-lg); padding: var(--sp-6); text-decoration: none; color: inherit; box-shadow: var(--sh-xs); }
+  .hp-tool h3 { margin: 0; font-size: var(--fs-h3); color: var(--g-800); }
+  .hp-tool p { margin: 0; color: var(--n-600); line-height: 1.75; font-size: .97rem; }
+  .hp-tool .ds-link { margin-top: auto; }
+  .hp-tool-top { display: flex; justify-content: space-between; align-items: center; }
+  .hp-tool.is-main { background: var(--g-800); border-color: var(--g-800); color: #fff; }
+  .hp-tool.is-main h3 { color: #fff; font-size: 1.4rem; }
+  .hp-tool.is-main p { color: rgba(255,255,255,.75); }
+  .hp-tool.is-main .ds-link { color: var(--g-300); }
+  .hp-tool.is-main .ico-box, .hp-employers .ico-box { background: rgba(255,255,255,.1); }
+  .hp-tool.is-link { background: transparent; box-shadow: none; border-style: dashed; }
+  .hp-readout { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: var(--r-md); padding: var(--sp-4) var(--sp-5); margin-block: var(--sp-2); }
+  .hp-readout-label { font-size: var(--fs-xs) !important; color: rgba(255,255,255,.6) !important; }
+  .hp-readout dl { margin: var(--sp-2) 0 0; }
+  .hp-readout dl > div { display: flex; justify-content: space-between; gap: var(--sp-3); padding-block: .3rem; font-size: .95rem; }
+  .hp-readout dt { color: rgba(255,255,255,.7); }
+  .hp-readout dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .hp-readout .is-total { border-top: 1px solid rgba(255,255,255,.14); margin-top: .35rem; padding-top: .7rem; font-weight: 700; font-size: 1.15rem; }
+  .hp-readout .is-total dt { color: #fff; }
+  .hp-readout .is-total dd { color: var(--gold-300); }
+  .hp-mini { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; background: var(--g-50); border-radius: var(--r-md); padding: .6rem .8rem; font-size: .92rem; color: var(--n-600); font-variant-numeric: tabular-nums; }
+  .hp-mini strong { color: var(--g-800); }
+  .hp-mini :global(.ico) { width: 1rem; height: 1rem; color: var(--g-500); }
+  .hp-sep { width: 1px; height: 1rem; background: var(--n-300); }
+  .hp-note { margin: var(--sp-5) 0 0; font-size: var(--fs-sm); color: var(--n-600); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hp-tool { transition: border-color var(--dur), box-shadow var(--dur), translate var(--dur) var(--ease); }
+    .hp-tool:hover { translate: 0 -3px; box-shadow: var(--sh-md); border-color: var(--g-300); }
+    .hp-tool:hover .ds-link :global(.ico) { translate: -3px 0; }
+    .hp-tool.is-main:hover { border-color: var(--g-800); }
+  }
+  .hp-tool:focus-visible { outline: none; box-shadow: var(--ring); }
+
+  /* ---------- المتجر: رف أفقي على الجوال، وشبكة على الكمبيوتر ---------- */
+  .hp-shelf { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: min(74%, 260px); gap: var(--sp-4); overflow-x: auto; scroll-snap-type: x mandatory; margin-top: var(--sp-8); padding: var(--sp-2) var(--sp-1) var(--sp-5); margin-inline: calc(var(--sp-1) * -1); scrollbar-width: thin; }
+  .hp-shelf > * { scroll-snap-align: start; }
+  @media (min-width: 1000px) { .hp-shelf { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; } .hp-prod.is-featured { grid-column: span 2; } .hp-prod.is-featured .hp-prod-cover img { aspect-ratio: 2 / 1; } }
+  .hp-prod { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--n-200); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-xs); }
+  .hp-prod.is-featured { border-color: var(--gold-500); }
+  .hp-prod-cover img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .hp-prod-body { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5) var(--sp-5); flex: 1; }
+  .hp-prod-body .badge { align-self: flex-start; white-space: normal; }
+  .hp-prod h3 { margin: 0; font-size: 1.02rem; line-height: 1.5; }
+  .hp-prod h3 a { color: var(--g-800); text-decoration: none; }
+  .hp-prod h3 a:hover { color: var(--g-600); }
+  .hp-prod-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding-top: var(--sp-2); }
+  .hp-prod .ds-price strong { font-size: 1.6rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hp-prod { transition: box-shadow var(--dur), translate var(--dur) var(--ease); }
+    .hp-prod:hover { translate: 0 -3px; box-shadow: var(--sh-md); }
+  }
+
+  @media (max-width: 699px) { #guides .ds-grid > :nth-child(n + 4) { display: none; } }
+  .hp-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---------- لماذا فرصتي ---------- */
+  .hp-why { display: grid; gap: var(--sp-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .hp-why h3 { margin: var(--sp-4) 0 var(--sp-2); font-size: 1.1rem; color: var(--g-800); }
+  .hp-why p { margin: 0; color: var(--n-600); line-height: 1.8; }
+  .hp-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-5); margin-top: var(--sp-12); padding: var(--sp-6); border-radius: var(--r-lg); background: var(--g-50); text-align: center; }
+  @media (min-width: 700px) { .hp-stats { grid-template-columns: repeat(4, 1fr); } }
+  .hp-stats .ds-stat strong { font-size: 2.4rem; }
+
+  /* ---------- أصحاب العمل ---------- */
+  .hp-employers { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-6); border-radius: var(--r-xl); padding: var(--sp-10) var(--sp-8); color: #fff;
+    background: radial-gradient(30rem 16rem at 0% 100%, rgba(184,134,43,.25), transparent 60%), linear-gradient(135deg, var(--g-800), var(--g-950)); }
+  .hp-employers > div { max-width: 38rem; }
+  .hp-employers h2 { color: #fff; margin: var(--sp-4) 0 var(--sp-2); font-size: var(--fs-h2); line-height: 1.3; }
+  .hp-employers p { margin: 0; color: rgba(255,255,255,.78); line-height: 1.8; }
+  @media (max-width: 520px) { .hp-employers { padding: var(--sp-8) var(--sp-5); } .hp-employers .btn { width: 100%; } }
+
+  /* ---------- الأسئلة الشائعة ---------- */
+  .hp-faq-grid { display: grid; gap: var(--sp-6); }
+  @media (min-width: 960px) { .hp-faq-grid { grid-template-columns: .8fr 1.2fr; align-items: start; } }
+  .hp-faq details { border: 1px solid var(--n-200); border-radius: var(--r-md); background: #fff; margin-bottom: var(--sp-3); transition: border-color var(--dur), box-shadow var(--dur); }
+  .hp-faq details[open] { border-color: var(--g-300); box-shadow: var(--sh-sm); }
+  .hp-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); font-weight: 700; color: var(--n-900); line-height: 1.6; }
+  .hp-faq summary::-webkit-details-marker { display: none; }
+  .hp-faq summary:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-md); }
+  .hp-faq details p { margin: 0; padding: 0 var(--sp-5) var(--sp-5); color: var(--n-600); line-height: 1.85; }
+  .hp-plus { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--g-100); }
+  .hp-plus::before, .hp-plus::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 10px; height: 2px; margin: -1px 0 0 -5px; background: var(--g-700); border-radius: 2px; transition: rotate var(--dur); }
+  .hp-plus::after { rotate: 90deg; }
+  details[open] .hp-plus::after { rotate: 0deg; }
+
+  .hp-final { margin-top: var(--sp-8); }
+  .nowrap { white-space: nowrap; }
+  :global(.site-footer) { margin-top: 0; }
+</style>
