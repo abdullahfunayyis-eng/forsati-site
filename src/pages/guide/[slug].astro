@@ -12,6 +12,12 @@ export async function getStaticPaths() {
 
 const { entry, all } = Astro.props;
 const { Content, headings } = await render(entry);
+// قوائم الفحص في المقالات (- [ ]): نربط كل مربع بنص بنده داخل <label> ليقرأه قارئ الشاشة اسماً للمربع.
+const rawHtml = entry.rendered?.html;
+const articleHtml = rawHtml?.replace(
+  /<li class="task-list-item">\s*(<input type="checkbox"[^>]*>)([\s\S]*?)<\/li>/g,
+  (_m, box, text) => `<li class="task-list-item"><label>${box}<span>${text}</span></label></li>`,
+);
 const d = entry.data;
 const fmt = (date: Date) => date.toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' });
 const updated = d.updatedDate ?? d.pubDate;
@@ -83,7 +89,7 @@ if (d.faq?.length) {
         <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
       </nav>
     )}
-    <div class="prose"><Content /></div>
+    <div class="prose">{articleHtml ? <Fragment set:html={articleHtml} /> : <Content />}</div>
     {d.tool && (
       <aside class="ar-tool">
         <span class="ico-box is-gold"><Icon name="calc" /></span>

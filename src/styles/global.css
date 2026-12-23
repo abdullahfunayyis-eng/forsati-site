@@ -504,3 +504,5 @@ a.card:hover { border-color: var(--g-300); box-shadow: var(--sh-md); transform: 
 .prose a.btn { text-decoration: none; }
 .prose a.btn-primary, .prose a.btn-gold { color: #fff; }
 .prose a.btn-outline { color: var(--g-800); }
+/* على الجوال: كل ميزة في سطر، حتى لا يتغير التفاف السطر عند تحميل الخط فتنزاح الصفحة */
+@media (max-width: 640px) { .pg-facts { flex-direction: column; align-items: flex-start; gap: var(--sp-2); } }
