@@ -1,15 +1,17 @@
 ---
-// صفحة هبوط لمنتجات فرصتي الرقمية. البيانات من products.ts نفسها المستخدمة في /templates،
-// فأي تعديل في سعر أو رابط دفع يظهر في الصفحتين معاً.
+// متجر فرصتي: الصفحة الوحيدة للمنتجات الرقمية (صفحة /templates القديمة تحوّل إليها عبر public/_redirects).
+// معرّفات المنتجات والأقسام (#tpl-rights و#cv-interview…) مستخدمة في المقالات وفي روابط قديمة، فلا تغيّرها.
 import Base from '../layouts/Base.astro';
 import { SITE, paymentLink } from '../config';
 import { products } from '../data/products';
 import { goHref } from '../go';
 
 const ready = Boolean(SITE.whatsapp);
-const byKey = (k: string) => products.find((p) => p.key === k)!;
-const order = ['tpl-rights', 'tpl-bank', 'tpl-salary', 'tpl-letters', 'tpl-cv', 'tpl-guide', 'tpl-bundle'];
-const list = order.map(byKey).filter(Boolean);
+const anyPayment = products.some((p) => paymentLink(p.key));
+const groups = [
+  { id: 'cv-interview', title: 'السيرة الذاتية والمقابلات', keys: ['tpl-cv', 'tpl-guide', 'tpl-bundle', 'tpl-bank'] },
+  { id: 'rights-salary', title: 'حقوقك والتفاوض والخطابات', keys: ['tpl-rights', 'tpl-salary', 'tpl-letters'] },
+].map((g) => ({ ...g, items: g.keys.map((k) => products.find((p) => p.key === k)!).filter(Boolean) }));
 const fan = [
   { key: 'tpl-letters', x: -150, r: -14 },
   { key: 'tpl-cv', x: -75, r: -7 },
@@ -29,15 +31,55 @@ const articles = [
 const faq = [
   { q: 'كيف أشتري وأستلم الملفات؟', a: 'اضغط «اطلب عبر واتساب» تحت المنتج، وتصلك رسالة جاهزة باسمه وسعره. بعد تأكيد الدفع نرسل الملفات عبر واتساب أو البريد الإلكتروني، عادةً خلال 24 ساعة.' },
   { q: 'لا أعرف أي ملف يناسبني، ماذا أفعل؟', a: 'راسلنا على واتساب واذكر وضعك: تبحث عن عمل، أو عندك مقابلة، أو وصلك عرض، أو تفكر في الاستقالة. نقترح عليك الملف المناسب قبل أن تدفع.' },
-  { q: 'هل كتاب الحقوق استشارة قانونية؟', a: 'لا. الكتاب للتوعية ويشرح القواعد العامة في نظام العمل ونظام التأمينات مع أمثلة محسوبة. قد تنطبق على حالتك تفاصيل أخرى، فراجع وزارة الموارد البشرية أو مختصاً قبل أي قرار مهم.' },
+  { q: 'هل كتاب الحقوق استشارة قانونية؟', a: 'لا. الكتاب للتوعية ويشرح القواعد العامة في نظام العمل ونظام التأمينات الاجتماعية مع أمثلة محسوبة. قد تنطبق على حالتك تفاصيل أو استثناءات أخرى، فراجع وزارة الموارد البشرية أو مختصاً قانونياً قبل أي قرار مهم.' },
   { q: 'هل أحتاج برنامجاً خاصاً؟', a: 'ملفات PDF تُفتح على أي جوال أو حاسب. وقالب السيرة والخطابات بصيغة Word، وتُفتح في Microsoft Word أو Google Docs أو Pages.' },
-  { q: 'هل يمكن استرداد المبلغ؟', a: 'لأنها ملفات رقمية، لا يُسترد ثمنها بعد إرسالها، إلا إذا كان الملف تالفاً أو مختلفاً جوهرياً عن وصفه ولم نتمكن من إصلاحه.' },
+  { q: 'هل القالب يضمن اجتياز أنظمة الفرز الآلي (ATS)؟', a: 'لا يوجد قالب يضمن ذلك. القالب مصمم بتنسيق بسيط يسهل على هذه الأنظمة قراءته، لكن الأهم أن يطابق محتوى سيرتك متطلبات الوظيفة.' },
+  { q: 'هل يمكن استرداد المبلغ؟', a: 'لأنها ملفات رقمية، لا يُسترد ثمنها بعد إرسالها، إلا إذا كان الملف تالفاً أو مختلفاً جوهرياً عن وصفه ولم نتمكن من إصلاحه. التفاصيل في صفحة سياسة الاسترجاع والإلغاء.' },
+  { q: 'أفضّل أن يكتب لي مختص سيرتي، ما الخيار؟', a: 'لدينا خدمة كتابة سيرة ذاتية احترافية تبدأ من 49 ريالاً للمراجعة. تفاصيلها في صفحة خدمة السيرة الذاتية.' },
 ];
-const jsonLd = [{
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-}];
+const jsonLd = [
+  ...products.map((p) => ({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.items.join('، '),
+    image: `${SITE.url}/products/${p.key}.png`,
+    sku: p.key,
+    brand: { '@type': 'Brand', name: SITE.name },
+    offers: {
+      '@type': 'Offer',
+      price: String(p.price),
+      priceCurrency: 'SAR',
+      url: `${SITE.url}/store#${p.key}`,
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+      // منتج رقمي يُسلَّم إلكترونياً داخل السعودية خلال يوم، بلا رسوم شحن.
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'SAR' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'SA' },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+        },
+      },
+      // الملفات الرقمية لا تُسترجع بعد التسليم (التفاصيل في /refund).
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'SA',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+        merchantReturnLink: `${SITE.url}/refund`,
+      },
+    },
+  })),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
 const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? goHref(`${key}-wa`) : '');
 ---
 <Base title="متجر فرصتي: ملف توظيفك من السيرة إلى المخالصة" description="كتاب حقوقك في نظام العمل، وبنك 90 سؤالاً للمقابلات، ودليل التفاوض على الراتب، و15 خطاباً جاهزاً، وقالب سيرة ATS. ملفات عملية بالعربي من 29 ريالاً." image="/products/tpl-rights.png" imageAlt="كتاب حقوقك في نظام العمل من فرصتي" jsonLd={jsonLd}>
@@ -112,25 +154,35 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
   <section id="pricing" class="st-sec st-mint">
     <div class="wrap">
       <div data-reveal>
-        <h2 class="st-h2">الأسعار</h2>
+        <h2 class="st-h2">القوالب والأدلة</h2>
         <p class="st-sub">دفعة واحدة لكل ملف، بلا اشتراك. الأسعار بالريال السعودي.</p>
       </div>
-      <div class="st-prices">
-        {list.map((p) => (
-          <article class={`st-price${p.featured ? ' is-featured' : ''}`} id={`store-${p.key}`} data-reveal>
-            <div class="st-price-body">
-              <h3>{p.name}</h3>
-              <p class="st-format">{p.format}</p>
-              <p class="st-amount"><strong>{p.price}</strong> ريال</p>
-              <ul>{p.items.slice(0, 3).map((i) => <li>{i}</li>)}</ul>
-              {buy(p.key)
-                ? <a class="st-btn" href={buy(p.key)}>{paymentLink(p.key) ? `ادفع الآن (${p.price} ريال)` : 'اطلب عبر واتساب'}</a>
-                : <span class="st-btn st-btn-off" aria-disabled="true">قريباً</span>}
-            </div>
-          </article>
-        ))}
-      </div>
-      <p class="st-note">التسليم بعد تأكيد الدفع. اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a> وتفاصيل كل ملف في <a href="/templates">صفحة القوالب والأدلة</a>.</p>
+      <nav class="tags st-groups" aria-label="أقسام المنتجات">
+        {groups.map((g) => <a class="tag" href={`#${g.id}`}>{g.title}</a>)}
+      </nav>
+      {groups.map((g) => (
+        <>
+          <h3 class="st-group" id={g.id}>{g.title}</h3>
+          <div class="st-prices">
+            {g.items.map((p) => (
+              <article class={`st-price${p.featured ? ' is-featured' : ''}`} id={p.key} data-reveal>
+                <div class="st-price-body">
+                  {p.featured && <span class="tag st-tag">الأوفر</span>}
+                  <h4>{p.name}</h4>
+                  <p class="st-format">{p.format}</p>
+                  <p class="st-amount"><strong>{p.price}</strong> ريال</p>
+                  <ul>{p.items.map((i) => <li>{i}</li>)}</ul>
+                  {buy(p.key)
+                    ? <a class="st-btn" href={buy(p.key)}>{paymentLink(p.key) ? `ادفع الآن (${p.price} ريال)` : 'اطلب عبر واتساب'}</a>
+                    : <span class="st-btn st-btn-off" aria-disabled="true">قريباً</span>}
+                  {paymentLink(p.key) && ready && <a class="st-btn st-btn-line st-btn-ask" href={goHref(`${p.key}-ask`)}>اسأل قبل الشراء</a>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      ))}
+      <p class="st-note">التسليم عبر واتساب أو البريد الإلكتروني بعد تأكيد الدفع.{anyPayment && ' الدفع عبر بوابة دفع مرخّصة، ولا نطلب بيانات بطاقتك عبر واتساب أبداً.'} اطّلع على <a href="/refund">سياسة الاسترجاع والإلغاء</a>.</p>
     </div>
   </section>
 
@@ -145,6 +197,7 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
           </details>
         ))}
       </div>
+      <p class="st-note">تبحث عن نصائح مجانية؟ تصفّح <a href="/guide">دليل التوظيف</a>، أو اطلب <a href="/cv">كتابة سيرتك الذاتية باحتراف</a>.</p>
     </div>
   </section>
 
@@ -156,18 +209,6 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
     </div>
   </section>
 </Base>
-
-<script>
-  // ظهور هادئ مرة واحدة لكل عنصر عند الوصول إليه. بدون جافاسكربت أو مع تقليل الحركة يبقى كل شيء ظاهراً.
-  const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
-  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('st-js');
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-    }, { rootMargin: '0px 0px -60px 0px' });
-    els.forEach((el) => io.observe(el));
-  }
-</script>
 
 <style>
   .st-hero { background: #fbfcf9; overflow: hidden; }
@@ -229,16 +270,22 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
   .st-articles li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding: 1rem .25rem; border-bottom: 1px solid #c9e2d4; font-size: 1.05rem; }
   .st-articles span { font-weight: 700; color: var(--primary); }
 
-  .st-prices { display: grid; gap: 1.2rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .st-groups { margin-top: 1.8rem; }
+  .st-groups .tag { background: #fff; color: var(--primary); border: 1px solid #c9e2d4; }
+  .st-group { margin: 2.5rem 0 0; font-size: 1.4rem; }
+  .st-prices { display: grid; gap: 1.2rem; margin-top: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
   .st-price { background: #fbfcf9; border: 1px solid #c9e2d4; border-top: 5px solid var(--primary); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; }
   .st-price.is-featured { border: 2px solid #b8862b; border-top-width: 5px; }
   .st-price-body { padding: 1.4rem; display: flex; flex-direction: column; flex: 1; }
-  .st-price h3 { margin: 0; font-size: 1.15rem; color: var(--primary); }
+  .st-price:target { outline: 3px solid var(--brand); outline-offset: 3px; }
+  .st-tag { align-self: flex-start; margin-bottom: .5rem; }
+  .st-price h4 { line-height: 1.5; margin: 0; font-size: 1.15rem; color: var(--primary); }
   .st-format { margin: .3rem 0 0; font-size: .9rem; color: var(--muted); }
   .st-amount { margin: .8rem 0 0; color: #8a6420; }
   .st-amount strong { font-size: 2rem; color: #8a6420; font-variant-numeric: tabular-nums; }
   .st-price ul { margin: .8rem 0 1.2rem; padding-inline-start: 1.1rem; flex: 1; color: var(--ink); line-height: 1.75; font-size: .97rem; }
   .st-price .st-btn { margin-top: auto; }
+  .st-price .st-btn-ask { margin-top: .6rem; }
 
   .st-faq details { border-bottom: 1px solid var(--line); padding-block: 1rem; }
   .st-faq summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; color: var(--ink); }
@@ -248,7 +295,4 @@ const buy = (key: string) => (paymentLink(key) ? goHref(`${key}-pay`) : ready ? 
   .st-cta { background: var(--primary); color: #fff; padding-block: 4rem; text-align: center; }
   .st-cta h2 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.3rem); color: #fff; }
   .st-cta p { margin: .8rem auto 1.6rem; max-width: 30rem; color: rgba(255,255,255,.82); line-height: 1.8; }
-
-  :global(html.st-js) [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .5s cubic-bezier(.22,1,.36,1) var(--delay, 0s), transform .5s cubic-bezier(.22,1,.36,1) var(--delay, 0s); }
-  :global(html.st-js) [data-reveal].is-in { opacity: 1; transform: none; }
 </style>

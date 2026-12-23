@@ -1,0 +1,4 @@
+# دُمجت صفحة القوالب في المتجر. المتصفح يحتفظ بالجزء بعد # تلقائياً (/templates#tpl-rights ← /store#tpl-rights).
+/templates /store 301
+/templates/ /store 301
+/templates.html /store 301

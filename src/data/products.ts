@@ -1,4 +1,4 @@
-// المنتجات الرقمية في صفحة /templates. الملفات نفسها لا تُرفع إلى الموقع أو المستودع،
+// المنتجات الرقمية في صفحة /store. الملفات نفسها لا تُرفع إلى الموقع أو المستودع،
 // وتُسلَّم يدوياً للمشتري بعد الدفع.
 export type Product = { key: string; name: string; price: number; format: string; featured?: boolean; items: string[] };
 
