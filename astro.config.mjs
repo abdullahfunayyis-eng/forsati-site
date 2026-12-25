@@ -19,7 +19,7 @@ export default defineConfig({
   build: { format: 'file' },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/go/'),
+      filter: (page) => !page.includes('/go/') && !page.includes('/admin'),
       serialize(item) {
         const lastmod = lastmods.get(new URL(item.url).pathname);
         return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;

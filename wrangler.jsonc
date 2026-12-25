@@ -3,9 +3,19 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "forsati-site",
   "compatibility_date": "2026-11-01",
+  // الـWorker يعمل على /api/* فقط (التحليلات ولوحة الإدارة). باقي الصفحات ملفات ثابتة كما كانت،
+  // فتبقى _headers و_redirects مطبقة عليها دون تغيير.
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // قاعدة عدّادات الزيارات. بلا database_id: Cloudflare ينشئها تلقائياً عند أول نشر.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "forsati-analytics" }
+  ],
+  "observability": { "enabled": true }
 }

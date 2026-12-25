@@ -1,0 +1,234 @@
+---
+// لوحة الإدارة: التحليلات. صفحة ثابتة لا تحمل أي بيانات؛ الأرقام تأتي من /api/admin/stats
+// بعد تسجيل الدخول بكلمة المرور المحفوظة سراً في Cloudflare (ADMIN_PASSWORD).
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { plans } from '../data/cvPlans';
+import { products } from '../data/products';
+
+const articles = await getCollection('guide');
+// أسماء عربية للصفحات بدل المسارات في جدول «أكثر الصفحات زيارة».
+const pageNames: Record<string, string> = {
+  '/': 'الصفحة الرئيسية', '/cv': 'خدمة السيرة الذاتية', '/store': 'المتجر', '/tools': 'الأدوات',
+  '/tools/end-of-service': 'حاسبة نهاية الخدمة', '/tools/net-salary': 'حاسبة الراتب الصافي', '/tools/annual-leave': 'حاسبة الإجازة السنوية',
+  '/employers': 'لأصحاب العمل', '/guide': 'دليل التوظيف', '/about': 'من نحن', '/contact': 'تواصل معنا',
+  '/privacy': 'سياسة الخصوصية', '/terms': 'الشروط والأحكام', '/refund': 'الاسترجاع والإلغاء',
+};
+for (const a of articles) pageNames[`/guide/${a.id}`] = a.data.title;
+
+const meta = {
+  pageNames,
+  plans: plans.map((p) => ({ key: p.key, name: p.name, price: p.price })),
+  products: products.map((p) => ({ key: p.key, name: p.name, price: p.price })),
+};
+---
+<Base title="لوحة الإدارة" description="لوحة إدارة فرصتي." noindex track={false}>
+  <section class="adm wrap" aria-labelledby="adm-title">
+    <div class="adm-head">
+      <h1 id="adm-title">لوحة الإدارة</h1>
+      <button type="button" class="btn btn-outline btn-sm" id="adm-logout" hidden>خروج</button>
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <form id="adm-login" class="adm-login calc" hidden>
+      <h2>تسجيل الدخول</h2>
+      <div class="field">
+        <label for="adm-pass">كلمة المرور</label>
+        <input id="adm-pass" type="password" autocomplete="current-password" required />
+      </div>
+      <p class="adm-error" id="adm-login-error" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit">دخول</button>
+    </form>
+
+    <p class="notice" id="adm-unavailable" hidden></p>
+
+    <!-- التحليلات -->
+    <div id="adm-dash" hidden>
+      <h2 class="adm-h2">التحليلات</h2>
+      <div class="field adm-period">
+        <label for="adm-days">الفترة</label>
+        <select id="adm-days">
+          <option value="7">آخر 7 أيام</option>
+          <option value="30" selected>آخر 30 يوماً</option>
+          <option value="90">آخر 90 يوماً</option>
+        </select>
+      </div>
+      <p class="adm-status" id="adm-status" role="status" aria-live="polite"></p>
+
+      <div class="adm-kpis" id="adm-kpis"></div>
+      <p class="muted small" id="adm-compare"></p>
+
+      <section class="adm-sec" aria-labelledby="h-plans">
+        <h3 id="h-plans">طلبات باقات السيرة الذاتية</h3>
+        <div class="adm-table-wrap"><table class="adm-priced"><thead><tr><th scope="col">الباقة</th><th scope="col">السعر</th><th scope="col">الطلبات</th><th scope="col">الفترة السابقة</th><th scope="col">النسبة</th></tr></thead><tbody id="t-plans"></tbody></table></div>
+      </section>
+
+      <section class="adm-sec" aria-labelledby="h-products">
+        <h3 id="h-products">طلبات منتجات المتجر</h3>
+        <div class="adm-table-wrap"><table class="adm-priced"><thead><tr><th scope="col">المنتج</th><th scope="col">السعر</th><th scope="col">الطلبات</th><th scope="col">الفترة السابقة</th><th scope="col">النسبة</th></tr></thead><tbody id="t-products"></tbody></table></div>
+      </section>
+
+      <section class="adm-sec" aria-labelledby="h-sources">
+        <h3 id="h-sources">من أين تأتي ضغطات واتساب</h3>
+        <div class="adm-table-wrap"><table><thead><tr><th scope="col">المصدر</th><th scope="col">الضغطات</th><th scope="col">الفترة السابقة</th><th scope="col">النسبة</th></tr></thead><tbody id="t-sources"></tbody></table></div>
+      </section>
+
+      <section class="adm-sec" aria-labelledby="h-pages">
+        <h3 id="h-pages">أكثر الصفحات زيارة</h3>
+        <div class="adm-table-wrap"><table><thead><tr><th scope="col">الصفحة</th><th scope="col">الزيارات</th><th scope="col">الفترة السابقة</th></tr></thead><tbody id="t-pages"></tbody></table></div>
+      </section>
+
+      <section class="adm-sec" aria-labelledby="h-daily">
+        <h3 id="h-daily">الزيارات اليومية</h3>
+        <div class="adm-table-wrap"><table class="adm-daily"><thead><tr><th scope="col">اليوم</th><th scope="col">الزيارات</th><th scope="col"><span class="sr-only">رسم</span></th></tr></thead><tbody id="t-daily"></tbody></table></div>
+      </section>
+
+      <p class="muted small adm-foot">الأرقام تقريبية: تُحتسب زيارات المتصفحات فقط (لا الزواحف)، بلا كوكيز وبلا أي بيانات شخصية. كل ضغطة تعني فتح رابط واتساب، لا إتمام طلب. التواريخ بتوقيت السعودية.</p>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ meta }}>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var fmt = new Intl.NumberFormat('en-US');
+      var show = function (id, on) { $(id).hidden = !on; };
+
+      function api(path, opts) {
+        return fetch(path, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opts || {}))
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; }); });
+      }
+      function unavailable(msg) { show('adm-login', false); show('adm-dash', false); show('adm-logout', false); $('adm-unavailable').textContent = msg; show('adm-unavailable', true); }
+
+      function td(text, cls) { var c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
+      function fill(id, rows, emptyCols) {
+        var tb = $(id); tb.textContent = '';
+        if (!rows.length) { var tr = document.createElement('tr'); var c = td('لا توجد بيانات في هذه الفترة.', 'muted'); c.colSpan = emptyCols; tr.appendChild(c); tb.appendChild(tr); return; }
+        rows.forEach(function (cells) { var tr = document.createElement('tr'); cells.forEach(function (x) { tr.appendChild(x instanceof Node ? x : td(String(x))); }); tb.appendChild(tr); });
+      }
+      var pct = function (n, total) { return total ? Math.round((n / total) * 100) + '%' : '—'; };
+
+      // مصدر ضغطة واتساب حسب اسم الرابط /go/
+      function source(slug) {
+        if (slug === 'float-wa') return 'زر واتساب العائم';
+        if (slug.indexOf('article-wa') === 0) return 'داخل المقالات';
+        if (slug.indexOf('cv-wa-') === 0) return 'صفحة السيرة الذاتية: طلب باقة';
+        if (slug.indexOf('cv-ask-') === 0) return 'صفحة السيرة الذاتية: سؤال';
+        if (/^tpl-.*-wa$/.test(slug)) return 'المتجر: طلب منتج';
+        if (/^tpl-.*-ask$/.test(slug)) return 'المتجر: سؤال عن منتج';
+        if (slug === 'store-ask') return 'المتجر: سؤال عام';
+        if (slug === 'contact-wa') return 'صفحة تواصل معنا';
+        if (slug === 'employer') return 'نموذج أصحاب العمل';
+        return 'أخرى';
+      }
+
+      function render(d) {
+        var cur = { view: {}, go: {} }, prev = { view: {}, go: {} };
+        d.current.forEach(function (r) { (cur[r.kind] = cur[r.kind] || {})[r.key] = r.n; });
+        d.previous.forEach(function (r) { (prev[r.kind] = prev[r.kind] || {})[r.key] = r.n; });
+        var sum = function (obj, test) { return Object.keys(obj).filter(test || function () { return true; }).reduce(function (s, k) { return s + obj[k]; }, 0); };
+        var isWa = function (k) { return !/-pay$/.test(k); };
+        var isPlan = function (k) { return k.indexOf('cv-wa-') === 0; };
+        var isProduct = function (k) { return /^tpl-.*-wa$/.test(k); };
+        var isEmployer = function (k) { return k === 'employer'; };
+
+        var kpis = [
+          ['زيارات الصفحات', sum(cur.view), sum(prev.view)],
+          ['ضغطات واتساب', sum(cur.go, isWa), sum(prev.go, isWa)],
+          ['طلبات باقات السيرة', sum(cur.go, isPlan), sum(prev.go, isPlan)],
+          ['طلبات المنتجات', sum(cur.go, isProduct), sum(prev.go, isProduct)],
+          ['طلبات نشر وظيفة', sum(cur.go, isEmployer), sum(prev.go, isEmployer)],
+        ];
+        var box = $('adm-kpis'); box.textContent = '';
+        kpis.forEach(function (k) {
+          var el = document.createElement('div'); el.className = 'adm-kpi';
+          var l = document.createElement('p'); l.className = 'adm-kpi-label'; l.textContent = k[0];
+          var v = document.createElement('p'); v.className = 'adm-kpi-value'; v.textContent = fmt.format(k[1]);
+          var p = document.createElement('p'); p.className = 'adm-kpi-prev'; p.textContent = 'الفترة السابقة: ' + fmt.format(k[2]);
+          el.append(l, v, p); box.appendChild(el);
+        });
+        $('adm-compare').textContent = 'المقارنة مع ' + d.days + ' يوماً قبلها. الفترة الحالية من ' + d.start + ' إلى ' + d.end + '.';
+
+        var planTotal = sum(cur.go, isPlan);
+        fill('t-plans', meta.plans.map(function (p) { var n = cur.go['cv-wa-' + p.key] || 0; return [p.name, p.price + ' ريال', fmt.format(n), fmt.format(prev.go['cv-wa-' + p.key] || 0), pct(n, planTotal)]; }), 5);
+        var prodTotal = sum(cur.go, isProduct);
+        fill('t-products', meta.products.map(function (p) { var n = cur.go[p.key + '-wa'] || 0; return [p.name, p.price + ' ريال', fmt.format(n), fmt.format(prev.go[p.key + '-wa'] || 0), pct(n, prodTotal)]; })
+          .sort(function (a, b) { return Number(b[2].replace(/,/g, '')) - Number(a[2].replace(/,/g, '')); }), 5);
+
+        var src = {}, srcPrev = {};
+        Object.keys(cur.go).filter(isWa).forEach(function (k) { var s = source(k); src[s] = (src[s] || 0) + cur.go[k]; });
+        Object.keys(prev.go).filter(isWa).forEach(function (k) { var s = source(k); srcPrev[s] = (srcPrev[s] || 0) + prev.go[k]; });
+        var waTotal = sum(cur.go, isWa);
+        fill('t-sources', Object.keys(src).sort(function (a, b) { return src[b] - src[a]; }).map(function (s) { return [s, fmt.format(src[s]), fmt.format(srcPrev[s] || 0), pct(src[s], waTotal)]; }), 4);
+
+        fill('t-pages', Object.keys(cur.view).sort(function (a, b) { return cur.view[b] - cur.view[a]; }).slice(0, 15)
+          .map(function (k) { return [meta.pageNames[k] || k, fmt.format(cur.view[k]), fmt.format(prev.view[k] || 0)]; }), 3);
+
+        var max = d.daily.reduce(function (m, r) { return Math.max(m, r.n); }, 0);
+        fill('t-daily', d.daily.slice().reverse().map(function (r) {
+          var c = document.createElement('td'); c.setAttribute('aria-hidden', 'true');
+          var bar = document.createElement('span'); bar.className = 'adm-bar'; bar.style.width = (max ? Math.max(2, (r.n / max) * 100) : 0) + '%'; c.appendChild(bar);
+          return [r.day, fmt.format(r.n), c];
+        }), 3);
+      }
+
+      function load() {
+        $('adm-status').textContent = 'جارٍ تحميل الأرقام…';
+        api('/api/admin/stats?days=' + $('adm-days').value).then(function (r) {
+          if (r.status === 401) { show('adm-dash', false); show('adm-logout', false); show('adm-login', true); $('adm-status').textContent = ''; $('adm-pass').focus(); return; }
+          if (r.status === 503) return unavailable('قاعدة البيانات غير جاهزة بعد. تأكد من نشر الموقع على Cloudflare.');
+          if (r.status !== 200 || !r.body.current) return unavailable('لوحة التحليلات تعمل على forsatijobs.com فقط بعد النشر، ولا تعمل في صفحات المعاينة.');
+          show('adm-login', false); show('adm-dash', true); show('adm-logout', true);
+          render(r.body); $('adm-status').textContent = '';
+        }).catch(function () { unavailable('تعذّر الاتصال بالخادم. حاول مرة أخرى.'); });
+      }
+
+      $('adm-login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var err = $('adm-login-error'); err.textContent = '';
+        var btn = this.querySelector('button[type=submit]'); btn.disabled = true;
+        api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: $('adm-pass').value }) }).then(function (r) {
+          btn.disabled = false;
+          if (r.status === 200) { $('adm-pass').value = ''; load(); return; }
+          err.textContent = r.status === 401 ? 'كلمة المرور غير صحيحة.'
+            : r.status === 503 ? 'لوحة الإدارة غير مفعّلة بعد: أضف السر ADMIN_PASSWORD في إعدادات Cloudflare.'
+            : 'لوحة الإدارة تعمل على forsatijobs.com فقط بعد النشر.';
+        }).catch(function () { btn.disabled = false; err.textContent = 'تعذّر الاتصال بالخادم. حاول مرة أخرى.'; });
+      });
+      $('adm-logout').addEventListener('click', function () { api('/api/admin/logout', { method: 'POST' }).then(function () { show('adm-dash', false); show('adm-logout', false); show('adm-login', true); }); });
+      $('adm-days').addEventListener('change', load);
+      load();
+    })();
+  </script>
+</Base>
+
+<style is:global>
+  /* عام لأن الصفوف والبطاقات تُنشأ بـJavaScript فلا تحمل سمات Astro المحلية؛ كل القواعد محصورة داخل .adm */
+  .adm { padding-block: var(--sp-8) var(--sp-16); }
+  .adm .adm-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+  .adm .adm-head h1 { margin: 0; font-size: var(--fs-h1); color: var(--n-900); }
+  .adm .adm-login { max-width: 420px; }
+  .adm .adm-login h2 { margin: 0 0 var(--sp-4); font-size: var(--fs-h3); }
+  .adm .adm-error { min-height: 1.5em; margin: 0 0 var(--sp-3); color: #a1281c; font-size: var(--fs-sm); }
+  .adm .adm-h2 { margin: 0 0 var(--sp-4); font-size: var(--fs-h2); color: var(--n-900); }
+  .adm .adm-period { max-width: 320px; }
+  .adm .adm-status { min-height: 1.4em; margin: 0; color: var(--n-600); font-size: var(--fs-sm); }
+  .adm .adm-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); gap: var(--sp-4); margin: var(--sp-4) 0 var(--sp-3); }
+  .adm .adm-kpi { background: #fff; border: 1px solid var(--n-200); border-radius: var(--r-lg); padding: var(--sp-5); box-shadow: var(--sh-xs); }
+  .adm .adm-kpi p { margin: 0; }
+  .adm .adm-kpi-label { color: var(--n-600); font-size: var(--fs-sm); }
+  .adm .adm-kpi-value { margin-block: var(--sp-1) !important; font-size: 2rem; font-weight: 700; color: var(--g-800); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .adm .adm-kpi-prev { color: var(--n-600); font-size: var(--fs-xs); }
+  .adm .adm-sec { margin-top: var(--sp-10); }
+  .adm .adm-sec h3 { margin: 0 0 var(--sp-3); font-size: var(--fs-h3); color: var(--n-900); }
+  .adm .adm-table-wrap { overflow-x: auto; border: 1px solid var(--n-200); border-radius: var(--r-md); background: #fff; }
+  .adm table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .adm th, .adm td { padding: .7rem .9rem; text-align: start; border-bottom: 1px solid var(--n-200); white-space: nowrap; }
+  .adm td:first-child { white-space: normal; min-width: 11rem; }
+  .adm th { background: var(--g-50); color: var(--n-600); font-weight: 600; font-size: var(--fs-sm); }
+  .adm tbody tr:last-child td { border-bottom: 0; }
+  .adm td { font-variant-numeric: tabular-nums; }
+  .adm .adm-daily td:last-child { width: 50%; }
+  .adm .adm-bar { display: block; height: .6rem; border-radius: var(--r-full); background: var(--g-500); }
+  .adm .adm-foot { margin-top: var(--sp-8); line-height: 1.8; }
+  @media (max-width: 520px) { .adm th, .adm td { padding: .6rem .5rem; font-size: .88rem; } .adm td:first-child { min-width: 7.5rem; } .adm .adm-priced th:nth-child(2), .adm .adm-priced td:nth-child(2) { display: none; } }
+</style>

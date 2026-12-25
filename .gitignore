@@ -3,3 +3,7 @@ dist/
 .astro/
 .netlify/
 .wrangler/
+
+# أسرار التطوير المحلي لـWrangler وملفاته المؤقتة
+.dev.vars
+.wrangler/
