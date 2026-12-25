@@ -7,5 +7,7 @@
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // مطلوب لمعاينات الفروع (npx wrangler preview). لا يؤثر على نشر main.
+  "previews": {}
 }
