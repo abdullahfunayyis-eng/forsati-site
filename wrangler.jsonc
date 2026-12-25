@@ -17,5 +17,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "forsati-analytics" }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // مطلوب لمعاينات الفروع (npx wrangler preview). لا يؤثر على نشر main.
+  "previews": {}
 }
