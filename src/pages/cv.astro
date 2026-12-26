@@ -16,6 +16,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'Service',
     name: 'خدمة كتابة السيرة الذاتية',
+    image: `${SITE.url}/og-default.png`,
     provider: { '@type': 'Organization', name: 'فرصتي', url: SITE.url },
     areaServed: 'SA',
     offers: plans.map((p) => ({ '@type': 'Offer', name: p.name, price: String(p.price), priceCurrency: 'SAR' })),
